@@ -1,0 +1,5 @@
+.pio/
+.vscode/
+*.log
+include/LocalConfig.h
+scripts/.ota-credential.xml

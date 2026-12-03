@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07131f">
+  <title>VRG Telemetry</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%2346d7db'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%2307131f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css?v=163">
+  <link id="cdnIcons" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" media="print" onload="this.media='all';this.dataset.ready='1';document.documentElement.classList.add('cdn-icons')" onerror="this.dataset.ready='0'">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-button mobile-menu" id="menuToggle" aria-label="Открыть меню">☰</button>
+    <a class="brand" href="#overview"><span class="pulse"></span><b>VRG</b><small>TELEMETRY</small></a>
+    <div class="top-status">
+      <span id="clock">--:--:--</span>
+      <span class="connection" id="connection"><i></i> соединение…</span>
+      <span class="enhancement-state" id="cdnState" title="Внешние иконки необязательны">🧩 локально</span>
+      <button class="icon-button" id="refreshAll" title="Обновить данные" aria-label="Обновить данные"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span class="fallback-emoji">🔄</span></button>
+      <button class="icon-button cat-toggle active" id="catToggle" title="Показать или спрятать кошку" aria-label="Показать или спрятать кошку" aria-pressed="true">🐾</button>
+      <button class="icon-button" id="themeToggle" title="Переключить тему" aria-label="Переключить тему"><i class="bi bi-circle-half" aria-hidden="true"></i><span class="fallback-emoji">🌓</span></button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar" aria-label="Разделы панели">
+    <nav>
+      <button class="nav-item active" data-tab="overview"><span>🏠</span>Обзор</button>
+      <button class="nav-item" data-tab="servers"><span>🛡️</span>VPN-серверы</button>
+      <button class="nav-item" data-tab="sensors"><span>🌡️</span>DHT11 и история</button>
+      <button class="nav-item" data-tab="gpio"><span>🔌</span>GPIO</button>
+      <button class="nav-item" data-tab="crypto"><span>₿</span>Криптовалюты</button>
+      <button class="nav-item" data-tab="wifi"><span>📶</span>Wi‑Fi</button>
+      <button class="nav-item" data-tab="settings"><span>⚙️</span>Настройки</button>
+      <button class="nav-item" data-tab="ota"><span>🚀</span>OTA</button>
+      <button class="nav-item" data-tab="diagnostics"><span>🩺</span>Диагностика</button>
+    </nav>
+    <div class="device-stamp">
+      <span id="deviceName">ESP8266</span>
+      <small id="deviceVersion">версия —</small>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <section class="tab active" id="overview">
+      <div class="page-head">
+        <div><p class="eyebrow">LIVE ENVIRONMENT</p><h1>Состояние пространства</h1><p>Реальные данные NodeMCU и подключённого DHT11.</p></div>
+        <button class="secondary" id="customizeCards">Настроить карточки</button>
+      </div>
+      <div class="ops-ribbon" aria-label="Краткое состояние устройства">
+        <article class="ops-command health"><span class="ops-emoji">🧠</span><div><small>Общее состояние</small><strong id="opsHealth">Сбор данных</strong><p id="opsHealthDetail">ожидание API</p></div></article>
+        <article class="ops-command"><span class="ops-emoji">📡</span><div><small>Локальная сеть</small><strong id="opsNetwork">—</strong><p id="opsNetworkDetail">Wi‑Fi ещё не проверен</p></div></article>
+        <article class="ops-command"><span class="ops-emoji">🛡️</span><div><small>VPN-пульс</small><strong id="opsServers">—</strong><p id="opsServersDetail">ожидание ICMP</p></div></article>
+        <article class="ops-command"><span class="ops-emoji">🌡️</span><div><small>Микроклимат</small><strong id="opsSensor">—</strong><p id="opsSensorDetail">DHT11 ещё не прочитан</p></div></article>
+        <article class="ops-command"><span class="ops-emoji">🧩</span><div><small>Ресурсы</small><strong id="opsMemory">—</strong><p id="opsMemoryDetail">память ещё не измерена</p></div></article>
+      </div>
+      <div class="alert-strip hidden" id="sensorAlert"></div>
+      <div class="hero-grid">
+        <article class="metric-card temperature" data-card="temperature">
+          <div class="metric-label"><span>Температура</span><b id="tempState">ОЖИДАНИЕ</b></div>
+          <div class="metric-value"><strong id="temperature">—</strong><em>°C</em></div>
+          <div class="spark chart-mount" id="tempSpark"></div>
+          <div class="metric-foot"><span>MIN <b id="tempMin">—</b></span><span>AVG <b id="tempAvg">—</b></span><span>MAX <b id="tempMax">—</b></span></div>
+        </article>
+        <article class="metric-card humidity" data-card="humidity">
+          <div class="metric-label"><span>Влажность</span><b id="humidityState">ОЖИДАНИЕ</b></div>
+          <div class="metric-value"><strong id="humidity">—</strong><em>%</em></div>
+          <div class="spark chart-mount" id="humiditySpark"></div>
+          <div class="metric-foot"><span>MIN <b id="humidityMin">—</b></span><span>AVG <b id="humidityAvg">—</b></span><span>MAX <b id="humidityMax">—</b></span></div>
+        </article>
+      </div>
+      <div class="status-grid">
+        <article class="status-card" data-card="wifi"><span class="card-icon">📶</span><div><small>WI‑FI</small><strong id="overviewSsid">—</strong><p id="overviewRssi">нет данных</p></div></article>
+        <article class="status-card" data-card="memory"><span class="card-icon">🧠</span><div><small>СВОБОДНО RAM</small><strong id="overviewHeap">—</strong><p id="overviewFrag">фрагментация —</p></div></article>
+        <article class="status-card" data-card="uptime"><span class="card-icon">⏱️</span><div><small>UPTIME</small><strong id="overviewUptime">—</strong><p id="overviewIp">IP —</p></div></article>
+        <article class="status-card" data-card="sensor"><span class="card-icon">🌡️</span><div><small>DHT11 / D7</small><strong id="overviewReads">—</strong><p id="overviewErrors">ошибки —</p></div></article>
+        <article class="status-card" data-card="servers"><span class="card-icon">🛡️</span><div><small>VPN-УЗЛЫ</small><strong id="overviewServers">—</strong><p id="overviewPing">средний ping —</p></div></article>
+      </div>
+      <div class="panel compact">
+        <div class="panel-head"><div><p class="eyebrow">RECENT EVENTS</p><h2>Последние события</h2></div><button class="text-button" data-go="diagnostics">Весь журнал →</button></div>
+        <div id="recentEvents" class="event-list"><div class="empty">Журнал загружается…</div></div>
+      </div>
+    </section>
+
+    <section class="tab" id="servers">
+      <div class="page-head">
+        <div><p class="eyebrow">VPN SERVER PULSE</p><h1>Сеть под контролем.</h1><p>Последовательная ICMP-проверка VPN-узлов самим ESP8266. Отсутствие ответа не доказывает отказ VPN.</p></div>
+        <button class="primary" id="addServer">Добавить сервер</button>
+      </div>
+      <div class="server-summary-grid">
+        <article><small>ДОСТУПНЫ</small><strong id="serversOnline">—</strong></article>
+        <article><small>СРЕДНИЙ PING</small><strong id="serversAverage">—</strong></article>
+        <article><small>🚀 САМЫЙ БЫСТРЫЙ</small><strong id="serversFastest">—</strong></article>
+        <article><small>⚠️ БЕЗ ОТВЕТА</small><strong id="serversFailed">—</strong></article>
+        <article><small>ПОЛНЫЙ ЦИКЛ</small><strong id="serversCycle">—</strong></article>
+        <article><small>ЛИМИТ</small><strong id="serversLimit">12</strong></article>
+      </div>
+      <div class="panel-head server-heading"><div><h2>Узлы сети</h2><p id="serversCaption">Ожидание первого цикла проверки</p></div><span class="badge" id="serversState">мониторинг</span></div>
+      <p class="server-open-hint">Каждый результат основан на трёх ICMP-запросах. Доступность подтверждается минимум двумя ответами.</p>
+      <div class="server-grid" id="serverGrid"><div class="empty">Список серверов загружается…</div></div>
+      <div class="server-history-head panel compact">
+        <div><h2>История всех узлов</h2><p>Каждый блок показывает последние 48 серий по три ICMP-запроса. Красный разрыв означает менее двух ответов.</p></div>
+        <div class="vpn-range-tools"><label>С<input id="vpnDateFrom" type="datetime-local"></label><label>По<input id="vpnDateTo" type="datetime-local"></label><button class="secondary" id="applyVpnRange">Применить</button><button class="text-button" id="resetVpnRange">Сбросить</button><span class="badge" id="vpnChartEngine">локальный canvas</span></div>
+      </div>
+      <div class="vpn-history-grid" id="vpnHistoryGrid"><div class="empty">История VPN-серверов загружается…</div></div>
+      <div class="panel compact server-controls">
+        <label>Шаг между проверками, миллисекунд
+          <input id="serverPingStep" type="number" min="800" max="60000" step="100">
+        </label>
+        <button class="secondary" id="saveServerInterval">Сохранить интервал</button>
+        <p class="form-note">Один ICMP-запрос выполняется за шаг. Полный цикл зависит от количества серверов и времени ожидания ответа.</p>
+      </div>
+    </section>
+
+    <section class="tab" id="sensors">
+      <div class="page-head"><div><p class="eyebrow">D7 · GPIO13</p><h1>DHT11 и история среды</h1><p>Текущее измерение и временные графики в одном рабочем окне.</p></div><div class="sensor-actions"><span class="badge" id="sensorFreshness">ожидание</span><button class="secondary" id="refreshHistory">↻ Обновить историю</button></div></div>
+      <div class="two-column sensor-summary">
+        <div class="panel">
+          <h2>Текущее измерение</h2>
+          <div class="reading-pair"><div><small>ТЕМПЕРАТУРА</small><strong id="sensorTemperature">—</strong><span>°C</span></div><div><small>ВЛАЖНОСТЬ</small><strong id="sensorHumidity">—</strong><span>%</span></div></div>
+          <dl class="detail-list"><div><dt>Интервал</dt><dd id="sensorInterval">—</dd></div><div><dt>Успешных чтений</dt><dd id="sensorReads">—</dd></div><div><dt>Ошибок</dt><dd id="sensorErrors">—</dd></div><div><dt>Возраст значения</dt><dd id="sensorAge">—</dd></div></dl>
+        </div>
+        <div class="panel">
+          <h2>Статистика короткой истории</h2>
+          <table class="stats-table"><thead><tr><th>Показатель</th><th>MIN</th><th>AVG</th><th>MAX</th></tr></thead><tbody><tr><td>Температура</td><td id="tableTempMin">—</td><td id="tableTempAvg">—</td><td id="tableTempMax">—</td></tr><tr><td>Влажность</td><td id="tableHumidityMin">—</td><td id="tableHumidityAvg">—</td><td id="tableHumidityMax">—</td></tr></tbody></table>
+          <a class="button secondary full" href="/api/history.csv" download>Скачать историю CSV</a>
+        </div>
+      </div>
+      <div class="panel compact history-toolbar sensor-timeline-toolbar">
+        <div class="history-meta"><span class="badge" id="chartEngine">локальный график</span><strong id="historyPointCount">0 точек</strong><small id="historyNotice">История загружается…</small></div>
+        <div class="history-ranges" aria-label="Период графика"><button class="secondary" data-history-range="900">15 минут</button><button class="secondary" data-history-range="3600">1 час</button><button class="secondary" data-history-range="10800">3 часа</button><button class="secondary active" data-history-range="86400">24 часа</button><button class="secondary" data-history-range="604800">7 дней</button><button class="secondary" data-history-range="2592000">30 дней</button></div>
+      </div>
+      <div class="history-grid">
+        <div class="panel chart-panel temperature-chart">
+          <div class="chart-title"><div><h2>Температура</h2><p>Тепловой профиль за выбранный период</p></div><strong id="chartTempLatest">— °C</strong></div>
+          <div class="chart-stats"><span>MIN <b id="chartTempMin">—</b></span><span>AVG <b id="chartTempAvg">—</b></span><span>MAX <b id="chartTempMax">—</b></span></div>
+          <div class="chart-canvas chart-mount" id="temperatureChart"></div>
+        </div>
+        <div class="panel chart-panel humidity-chart">
+          <div class="chart-title"><div><h2>Влажность</h2><p>Изменение влажности за тот же период</p></div><strong id="chartHumidityLatest">— %</strong></div>
+          <div class="chart-stats"><span>MIN <b id="chartHumidityMin">—</b></span><span>AVG <b id="chartHumidityAvg">—</b></span><span>MAX <b id="chartHumidityMax">—</b></span></div>
+          <div class="chart-canvas chart-mount" id="humidityChart"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" id="gpio">
+      <div class="page-head"><div><p class="eyebrow">NODEMCU PIN MAP</p><h1>GPIO</h1><p>D7 занят DHT11. Загрузочные и UART-контакты защищены от изменения.</p></div><button class="primary" id="saveGpio">Сохранить GPIO</button></div>
+      <div class="pin-legend"><span><i class="pin-dot free"></i>свободен</span><span><i class="pin-dot used"></i>занят</span><span><i class="pin-dot danger"></i>загрузочный</span></div>
+      <div class="gpio-board"><div class="board-core"><small>ESP8266</small><strong>NODEMCU</strong><span>Wi‑Fi · 80 MHz</span></div><div class="gpio-list" id="gpioList"><div class="empty">Чтение распиновки…</div></div></div>
+    </section>
+
+    <section class="tab" id="crypto">
+      <div class="page-head"><div><p class="eyebrow">BINANCE MARKET DESK</p><h1>Крипто и мировые рынки</h1><p>Популярные монеты, Gram, Nasdaq‑100 proxy, нефть, газ и металлы. Обновление запускается только вручную.</p></div><button class="primary" id="refreshMarkets">🔄 Обновить котировки</button></div>
+      <div class="market-status panel compact"><div><span class="badge" id="marketStatus">⏸ не обновлено</span><b id="marketProgress">0 / 14</b></div><p id="marketStatusText">Нажмите кнопку — ESP8266 выполнит 1 Spot и 7 Futures-запросов.</p></div>
+      <div class="market-summary">
+        <article><small>✅ УСПЕШНО</small><strong id="marketSucceeded">0</strong></article>
+        <article><small>⚠️ ОШИБКИ</small><strong id="marketFailed">0</strong></article>
+        <article><small>🕒 ОБНОВЛЕНО</small><strong id="marketLastUpdate">никогда</strong></article>
+        <article><small>🌐 ИСТОЧНИК</small><strong>Binance</strong></article>
+      </div>
+      <div class="market-filters" aria-label="Фильтр рынков"><button class="secondary active" data-market-filter="all">Все</button><button class="secondary" data-market-filter="crypto">🪙 Крипто</button><button class="secondary" data-market-filter="index">📈 Индексы</button><button class="secondary" data-market-filter="energy">🛢️ Энергия</button><button class="secondary" data-market-filter="metal">⚙️ Металлы</button></div>
+      <div class="alert-strip warning">HTTPS используется без проверки цепочки сертификата. Котировки информационные и не предназначены для торговых решений.</div>
+      <div class="crypto-grid" id="cryptoGrid"><div class="empty">Нажмите «Обновить котировки»</div></div>
+    </section>
+
+    <section class="tab" id="wifi">
+      <div class="page-head"><div><p class="eyebrow">2,4 GHz RADIO</p><h1>Wi‑Fi</h1><p>Поиск сетей, ручное подключение к скрытому SSID и безопасная смена точки доступа.</p></div><div class="wifi-head-actions"><span class="badge" id="wifiBadge">—</span><button class="secondary" id="scanWifi">Обновить эфир</button></div></div>
+      <div class="wifi-band-warning"><strong>ESP8266 работает только в диапазоне 2,4 ГГц.</strong><span>Сеть 5 ГГц устройство не увидит и подключиться к ней не сможет. Для двухдиапазонного роутера включите отдельный SSID 2,4 ГГц.</span></div>
+      <div class="wifi-console">
+        <div class="panel wifi-current"><div class="wifi-signal-orbit"><i id="wifiSignalRing"></i><strong id="wifiQualityValue">—</strong><small>качество</small></div><div><h2>Текущее соединение</h2><dl class="detail-list"><div><dt>SSID</dt><dd id="wifiSsidCurrent">—</dd></div><div><dt>IP</dt><dd id="wifiIp">—</dd></div><div><dt>Маска</dt><dd id="wifiSubnet">—</dd></div><div><dt>Шлюз</dt><dd id="wifiGateway">—</dd></div><div><dt>DNS</dt><dd id="wifiDns">—</dd></div><div><dt>MAC</dt><dd id="wifiMac">—</dd></div><div><dt>RSSI</dt><dd id="wifiRssi">—</dd></div><div><dt>Канал</dt><dd id="wifiChannel">—</dd></div></dl></div></div>
+        <div class="panel wifi-air"><div class="panel-head"><div><h2>Доступные сети</h2><p id="wifiScanMeta">Нажмите «Обновить эфир»</p></div><span class="badge">каналы 1–13</span></div><div class="wifi-network-list" id="wifiNetworkList"><div class="empty">Сканирование ещё не запускалось</div></div></div>
+      </div>
+      <form class="panel wifi-connect-form" id="wifiForm">
+        <div><h2>Подключение к сети</h2><p>Выберите сеть выше или введите скрытый SSID вручную.</p></div>
+        <input name="username" value="wifi" autocomplete="username" hidden>
+        <label>SSID<input name="wifiSsid" maxlength="32" autocomplete="off" required placeholder="Имя сети 2,4 ГГц"></label>
+        <label>Пароль<input name="wifiPassword" type="password" maxlength="64" autocomplete="new-password" placeholder="Пусто только для открытой сети"></label>
+        <label class="switch-line"><span><b>Скрытая сеть</b><small>SSID не передаётся в эфире</small></span><input name="wifiHidden" type="checkbox"></label>
+        <button class="primary" type="submit">Сохранить и перезагрузить</button>
+        <p class="form-note">После ответа устройство перезагрузится. При ошибке подключения запустится recovery AP.</p>
+      </form>
+    </section>
+
+    <section class="tab" id="settings">
+      <div class="page-head"><div><p class="eyebrow">PERSISTENT CONFIG</p><h1>Настройки</h1><p>Параметры сохраняются в EEPROM с проверкой целостности.</p></div></div>
+      <form class="panel form-grid" id="settingsForm">
+        <label>Имя устройства<input name="hostname" maxlength="24"></label>
+        <label>Чтение DHT11, секунд<input name="sensorInterval" type="number" min="5" max="3600"></label>
+        <label>Порог температуры, °C<input name="alertTemperatureHigh" type="number" min="-20" max="80" step="0.5"></label>
+        <label>Порог влажности, %<input name="alertHumidityHigh" type="number" min="0" max="100" step="1"></label>
+        <label>Смещение UTC, часов<input name="utcOffset" type="number" min="-12" max="14" step="1"></label>
+        <label class="switch-line"><span><b>Тёмная тема по умолчанию</b><small>Локальное переключение остаётся доступным</small></span><input name="darkTheme" type="checkbox"></label>
+        <div class="form-actions"><button class="primary" type="submit">Сохранить настройки</button><button class="secondary" type="button" id="restartDevice">Перезагрузить ESP</button></div>
+      </form>
+      <div class="panel compact"><div class="panel-head"><div><h2>Резервная копия настроек</h2><p>Пароли Wi‑Fi и OTA не попадают в экспорт.</p></div></div><div class="button-row"><button class="secondary" id="backupSettings">Скачать JSON</button><label class="button secondary file-button">Восстановить JSON<input type="file" id="restoreSettings" accept="application/json"></label></div></div>
+    </section>
+
+    <section class="tab" id="ota">
+      <div class="page-head"><div><p class="eyebrow">OVER THE AIR</p><h1>OTA-обновление</h1><p>Загрузка прошивки или образа LittleFS через браузер.</p></div><span class="badge" id="otaBadge">выключено</span></div>
+      <div class="alert-strip warning">Не отключайте питание во время обновления. USB остаётся аварийным способом восстановления.</div>
+      <div class="two-column">
+        <form class="panel form-stack" id="otaSecurityForm"><h2>Защита OTA</h2><input name="username" value="admin" autocomplete="username" hidden><label class="switch-line"><span><b>Разрешить OTA</b><small>Требуется пароль не короче 8 символов</small></span><input name="otaEnabled" type="checkbox"></label><label>Новый пароль OTA<input name="otaPassword" type="password" minlength="8" maxlength="32" autocomplete="new-password"></label><button class="primary" type="submit">Сохранить защиту</button></form>
+        <form class="panel form-stack" id="otaUploadForm"><h2>Загрузить образ</h2><input name="username" value="admin" autocomplete="username" hidden><label>Тип образа<select name="target"><option value="firmware">Прошивка firmware.bin</option><option value="filesystem">Веб-интерфейс littlefs.bin</option></select></label><label>Файл .bin<input name="file" type="file" accept=".bin,application/octet-stream" required></label><label>Пароль OTA<input name="password" type="password" autocomplete="current-password" required></label><div class="progress"><i id="otaProgress"></i></div><p id="otaProgressText" class="form-note">Ожидание файла</p><button class="primary" type="submit">Начать обновление</button></form>
+      </div>
+    </section>
+
+    <section class="tab" id="diagnostics">
+      <div class="page-head"><div><p class="eyebrow">SYSTEM HEALTH</p><h1>Диагностика</h1><p>Фактическая память, файловая система, сбросы и журнал.</p></div><button class="secondary" id="refreshDiagnostics">Обновить</button></div>
+      <div class="diagnostic-grid">
+        <article><small>🕒 ВРЕМЯ УСТРОЙСТВА</small><strong id="diagTime">—</strong></article><article><small>СИНХРОНИЗАЦИЯ</small><strong id="diagTimeState">—</strong></article>
+        <article><small>🧠 FREE HEAP</small><strong id="diagHeap">—</strong></article><article><small>MAX BLOCK</small><strong id="diagBlock">—</strong></article><article><small>FRAGMENTATION</small><strong id="diagFrag">—</strong></article><article><small>💾 LITTLEFS</small><strong id="diagFs">—</strong></article>
+        <article><small>⚡ CPU</small><strong id="diagCpu">—</strong></article><article><small>📦 SKETCH</small><strong id="diagSketch">—</strong></article><article><small>SDK</small><strong id="diagSdk">—</strong></article><article><small>FLASH SPEED</small><strong id="diagFlashSpeed">—</strong></article>
+      </div>
+      <div class="panel"><h2>🧬 Система</h2><dl class="detail-list"><div><dt>Chip ID</dt><dd id="diagChip">—</dd></div><div><dt>Flash</dt><dd id="diagFlash">—</dd></div><div><dt>Core</dt><dd id="diagCore">—</dd></div><div><dt>Версия VRG</dt><dd id="diagVersion">—</dd></div><div><dt>Причина перезапуска</dt><dd id="diagReset">—</dd></div></dl></div>
+      <div class="panel"><div class="panel-head"><h2>Журнал событий</h2><span id="logCount">0 событий</span></div><div id="eventLog" class="event-list"><div class="empty">Журнал пуст</div></div></div>
+    </section>
+  </main>
+
+  <dialog id="serverDialog">
+    <form method="dialog" id="serverForm">
+      <div class="dialog-head"><h2>Добавить VPN-сервер</h2><button value="cancel" class="icon-button">×</button></div>
+      <label>Название<input name="name" maxlength="23" placeholder="WG-Moscow" required></label>
+      <label>IPv4<input name="host" inputmode="decimal" maxlength="15" placeholder="192.0.2.10" required></label>
+      <label>Протокол<select name="protocol"><option>WireGuard</option><option>AmneziaWG</option><option>IPSec</option><option>Other</option></select></label>
+      <div class="form-actions"><button value="cancel" class="secondary">Отмена</button><button value="default" class="primary" id="confirmServer">Добавить</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="cardDialog">
+    <form method="dialog">
+      <div class="dialog-head"><h2>Карточки обзора</h2><button value="cancel" class="icon-button">×</button></div>
+      <div id="cardOptions" class="option-list"></div>
+      <button value="default" class="primary full">Готово</button>
+    </form>
+  </dialog>
+  <div class="cat-companion hidden" id="catCompanion" aria-live="polite" aria-label="Кошка-помощник">
+    <button class="cat-figure" id="catFigure" type="button" aria-label="Поговорить с кошкой"><img src="/cat.gif?v=163" alt="Анимированная кошка" draggable="false"></button>
+    <div class="cat-speech" id="catSpeech" role="status"></div>
+    <div class="cat-shelf" aria-hidden="true"><i></i></div>
+  </div>
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+  <script src="/app.js?v=163"></script>
+</body>
+</html>
