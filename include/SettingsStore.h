@@ -11,6 +11,7 @@ class SettingsStore {
   const DeviceSettings& get() const;
   DeviceSettings& mutableSettings();
   bool save();
+  bool save(DeviceSettings& candidate);
   void resetDefaults();
   bool validate(DeviceSettings& candidate) const;
 

@@ -16,6 +16,9 @@ class WifiManager {
   String accessPointName() const;
   bool timeSynchronized() const;
   uint32_t timeSynchronizedAgeMs() const;
+  uint32_t firstSyncSeconds() const { return firstSyncSeconds_; }
+  uint32_t connectedSince() const { return connectedSince_; }
+  uint16_t disconnects() const { return disconnects_; }
 
  private:
   bool connectStation(const DeviceSettings& settings);
@@ -27,6 +30,10 @@ class WifiManager {
   bool forcedAccessPoint_ = false;
   uint32_t lastRetryMs_ = 0;
   uint32_t timeSynchronizedAtMs_ = 0;
+  uint32_t firstSyncSeconds_ = 0;
+  uint32_t connectedSince_ = 0;
+  uint16_t disconnects_ = 0;
+  bool wasConnected_ = false;
   bool timeSynchronized_ = false;
   String apName_;
 };

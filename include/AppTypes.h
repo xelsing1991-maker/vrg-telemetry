@@ -41,28 +41,6 @@ struct CryptoPairSetting {
   char quote[8];
 };
 
-struct StoredServer {
-  char name[24];
-  char host[16];
-  char protocol[12];
-};
-
-struct ServerPingState {
-  bool checked = false;
-  bool reachable = false;
-  bool degraded = false;
-  uint8_t replies = 0;
-  uint8_t attempts = 3;
-  uint16_t averageMs = 0;
-  uint32_t checkedAtMs = 0;
-};
-
-struct __attribute__((packed)) ServerPingPoint {
-  uint32_t uptimeSeconds;
-  uint16_t milliseconds;
-  uint8_t reachable;
-};
-
 struct DeviceSettings {
   uint32_t magic;
   uint16_t version;
@@ -76,8 +54,9 @@ struct DeviceSettings {
   uint8_t otaEnabled;
   uint8_t cryptoEnabled;
   uint8_t pairCount;
-  uint8_t serverCount;
-  uint32_t serverPingStepMs;
+  // Keep the offset of Wi-Fi and GPIO settings when importing version 3.
+  uint8_t reservedByte;
+  uint32_t reservedWord;
   char hostname[25];
   char wifiSsid[33];
   char wifiPassword[65];
@@ -85,7 +64,7 @@ struct DeviceSettings {
   uint8_t gpioMode[17];
   uint8_t gpioState[17];
   CryptoPairSetting pairs[kMaxCryptoPairs];
-  StoredServer servers[kMaxServers];
+  char pcHost[16];
   uint32_t checksum;
 };
 

@@ -1,23 +1,21 @@
 param(
-    [string]$Port = 'COM5',
+    [Parameter(Mandatory)][string]$Port,
+    [switch]$InitFileSystem,
     [string]$PlatformIOExe = ''
 )
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-$KnownCodexPlatformIO = 'C:\Users\Admin\Documents\Codex\2026-11-02\esp-x20\outputs\ESP_DIAGNOSTICS\.venv\Scripts\platformio.exe'
 if (-not $PlatformIOExe) {
     $Command = Get-Command platformio -ErrorAction SilentlyContinue
     if ($Command) {
         $PlatformIOExe = $Command.Source
     }
-    elseif (Test-Path -LiteralPath $KnownCodexPlatformIO) {
-        $PlatformIOExe = $KnownCodexPlatformIO
-    }
     else {
         throw 'PlatformIO не найден. Передайте -PlatformIOExe C:\путь\platformio.exe'
     }
 }
-$Answer = Read-Host "Записать firmware и LittleFS через $Port? Введите YES"
+$Action = if ($InitFileSystem) { 'Write firmware and REPLACE LittleFS, erasing stored history' } else { 'Write firmware only' }
+$Answer = Read-Host "$Action via $Port. Type YES to continue"
 if ($Answer -cne 'YES') {
     Write-Host 'Отменено. Плата не изменена.'
     exit 1
@@ -25,7 +23,11 @@ if ($Answer -cne 'YES') {
 Push-Location $ProjectRoot
 try {
     & $PlatformIOExe run --target upload --upload-port $Port
-    & $PlatformIOExe run --target uploadfs --upload-port $Port
+    if ($LASTEXITCODE -ne 0) { throw "Firmware upload failed: $LASTEXITCODE" }
+    if ($InitFileSystem) {
+        & $PlatformIOExe run --target uploadfs --upload-port $Port
+        if ($LASTEXITCODE -ne 0) { throw "LittleFS upload failed: $LASTEXITCODE" }
+    }
 }
 finally {
     Pop-Location

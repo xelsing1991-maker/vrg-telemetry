@@ -16,6 +16,7 @@ void SensorManager::begin() {
 void SensorManager::setFilesystemReady(bool ready) {
   persistentHistoryReady_ = false;
   persistentHistoryCount_ = 0;
+  oldestEpoch_ = 0;
   if (!ready) return;
 
   File file = LittleFS.open(kSensorHistoryPath, "r");
@@ -27,6 +28,9 @@ void SensorManager::setFilesystemReady(bool ready) {
     }
   }
   const size_t size = file.size();
+  PersistentHistoryPoint oldest{};
+  if (size >= sizeof(oldest) && file.read(reinterpret_cast<uint8_t*>(&oldest), sizeof(oldest)) == sizeof(oldest))
+    oldestEpoch_ = oldest.epochSeconds;
   file.close();
   if (size % sizeof(PersistentHistoryPoint) != 0) {
     log_.add(LogLevel::Error, "DHT history file has invalid size");
@@ -69,7 +73,7 @@ void SensorManager::readSensor() {
 }
 
 void SensorManager::recordLiveHistory(float temperature, float humidity) {
-  const uint32_t uptimeSeconds = millis() / 1000UL;
+  const uint32_t uptimeSeconds = app::uptimeSeconds();
   const uint32_t bucket = uptimeSeconds / kLiveHistoryStepSeconds;
   if (count_ && bucket == lastHistoryBucket_) return;
 
@@ -88,7 +92,13 @@ void SensorManager::recordPersistentHistory(float temperature, float humidity) {
   const time_t currentTime = time(nullptr);
   if (currentTime < static_cast<time_t>(kMinimumValidEpoch)) return;
 
-  const uint32_t bucket = static_cast<uint32_t>(currentTime) / kPersistentHistoryStepSeconds;
+  const uint32_t now = static_cast<uint32_t>(currentTime);
+  if (oldestEpoch_ && oldestEpoch_ < now - kArchiveWindow && !compactPersistentHistory()) {
+    persistentHistoryReady_ = false;
+    log_.add(LogLevel::Error, "DHT history compaction failed");
+    return;
+  }
+  const uint32_t bucket = now / kPersistentHistoryStepSeconds;
   if (!persistentBucket_) persistentBucket_ = bucket;
   if (bucket < persistentBucket_) {
     persistentBucket_ = bucket;
@@ -104,7 +114,7 @@ void SensorManager::recordPersistentHistory(float temperature, float humidity) {
           lroundf(static_cast<float>(persistentTemperatureSum10_) / persistentSampleCount_));
       point.humidity10 = static_cast<uint16_t>(
           lroundf(static_cast<float>(persistentHumiditySum10_) / persistentSampleCount_));
-      appendPersistentPoint(point);
+      if (point.epochSeconds >= now - kArchiveWindow) appendPersistentPoint(point);
     }
     persistentBucket_ = bucket;
     persistentTemperatureSum10_ = 0;
@@ -136,6 +146,7 @@ bool SensorManager::appendPersistentPoint(const PersistentHistoryPoint& point) {
     return false;
   }
   ++persistentHistoryCount_;
+  if (!oldestEpoch_) oldestEpoch_ = point.epochSeconds;
   return true;
 }
 
@@ -149,26 +160,27 @@ bool SensorManager::compactPersistentHistory() {
     return false;
   }
 
-  const uint16_t keep = persistentHistoryCount_ < kPersistentHistoryCapacity
-                            ? persistentHistoryCount_
-                            : kPersistentHistoryCapacity;
-  const size_t offset = static_cast<size_t>(persistentHistoryCount_ - keep) *
-                        sizeof(PersistentHistoryPoint);
-  if (!source.seek(offset, SeekSet)) {
-    source.close();
-    target.close();
-    LittleFS.remove(kSensorHistoryTempPath);
-    return false;
-  }
-  uint8_t buffer[128];
+  // Keep a day of headroom to avoid rewriting the file on every sample.
+  const uint32_t from = static_cast<uint32_t>(time(nullptr)) - kArchiveWindow + 86400UL;
+  uint16_t keep = 0;
+  uint32_t first = 0;
+  PersistentHistoryPoint buffer[16];
   bool ok = true;
   while (source.available()) {
-    const size_t read = source.read(buffer, sizeof(buffer));
-    if (!read) break;
-    if (target.write(buffer, read) != read) {
+    const int bytes = source.read(reinterpret_cast<uint8_t*>(buffer), sizeof(buffer));
+    if (bytes <= 0 || bytes % sizeof(PersistentHistoryPoint)) { ok = false; break; }
+    size_t count = 0;
+    for (size_t i = 0; i < size_t(bytes) / sizeof(PersistentHistoryPoint); ++i) {
+      if (buffer[i].epochSeconds < from) continue;
+      if (!first) first = buffer[i].epochSeconds;
+      buffer[count++] = buffer[i];
+    }
+    const size_t length = count * sizeof(PersistentHistoryPoint);
+    if (length && target.write(reinterpret_cast<uint8_t*>(buffer), length) != length) {
       ok = false;
       break;
     }
+    keep += count;
     yield();
   }
   source.close();
@@ -186,7 +198,8 @@ bool SensorManager::compactPersistentHistory() {
   }
   LittleFS.remove(kSensorHistoryBackupPath);
   persistentHistoryCount_ = keep;
-  log_.add(LogLevel::Info, "DHT history compacted to 30 days");
+  oldestEpoch_ = first;
+  log_.add(LogLevel::Info, "DHT history compacted");
   return true;
 }
 

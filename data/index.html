@@ -6,34 +6,79 @@
   <meta name="theme-color" content="#07131f">
   <title>VRG Telemetry</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%2346d7db'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%2307131f'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/app.css?v=163">
-  <link id="cdnIcons" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" media="print" onload="this.media='all';this.dataset.ready='1';document.documentElement.classList.add('cdn-icons')" onerror="this.dataset.ready='0'">
+  <link rel="stylesheet" href="/app.css?v=1613">
 </head>
 <body>
+    <svg aria-hidden="true" focusable="false" class="svg-defs" width="0" height="0"><defs>
+    <path id="i-overview" d="M3 11 12 3l9 8v9H3z M9 20v-7h6v7"/>
+    <path id="i-sun" d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/>
+    <path id="i-sensors" d="M14 13.5V5a3 3 0 0 0-6 0v8.5a5 5 0 1 0 6 0M11 9v8m6-11h3m-3 4h2"/>
+    <path id="i-pc" d="M3 4h18v13H3zM12 17v4M8 21h8M6 10h3l2-3 2 7 2-4h3"/>
+    <path id="i-gpio" d="M5 5h14v14H5zM9 9h6v6H9zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+    <path id="i-crypto" d="M3 20h18M5 16v-6m5 6V7m5 9v-4m5 4V3"/>
+    <path id="i-wifi" d="M2 8a15 15 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0m-4 4h.1"/>
+    <path id="i-settings" d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h11m4 0h3M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/>
+    <path id="i-ota" d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/>
+    <path id="i-diagnostics" d="M2 12h5l3-9 4 18 3-9h5"/>
+    <path id="i-refresh" d="M20 6v5h-5m5 0a8 8 0 1 0-1 6"/>
+    <path id="i-theme" d="M12 3a9 9 0 1 0 9 11 9 9 0 0 1-9-11Z"/>
+    <path id="i-clock" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2"/>
+    <path id="i-memory" d="M6 6h12v12H6zM9 9h6v6H9zM9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/>
+    <path id="i-drop" d="M12 2C10 6 5 10 5 15a7 7 0 1 0 14 0c0-5-5-9-7-13zm-3 13q0 3 3 3"/>
+    <path id="i-lock" d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+    <path id="i-download" d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/>
+    <path id="i-pulse" d="M2 7h5l2 5 4-9 2 6h7M4 13v6h16v-6"/>
+    <path id="i-calendar" d="M4 6h16v15H4zM4 11h16M8 3v5m8-5v5M9 15h1m4 0h1"/>
+    <path id="i-docs" d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/>
+    <path id="i-perf" d="M4 19a10 10 0 1 1 16 0M12 14l5-6M6 14h1m10 0h1M12 5v1"/>
+    <path id="i-shield" d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6"/>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#557d9c"/><stop offset="1" stop-color="#18324d"/></linearGradient>
+    <linearGradient id="steel" x2="0.3" y2="1"><stop stop-color="#97b9d1"/><stop offset="1" stop-color="#345370"/></linearGradient>
+    <linearGradient id="glass" x2=".6" y2="1"><stop stop-color="#5ab5cb"/><stop offset="1" stop-color="#205473"/></linearGradient>
+    <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#ffdc97"/><stop offset="1" stop-color="#f5866b"/></linearGradient>
+    <linearGradient id="board" x2=".9" y2="1"><stop stop-color="#257680"/><stop offset="1" stop-color="#104055"/></linearGradient>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" stroke="#52c2c6" stroke-width="1" opacity=".32" fill="none"/></pattern>
+    <pattern id="vents" width="17" height="11" patternUnits="userSpaceOnUse"><rect width="13" height="7" rx="1.8" fill="#0f3f5b"/></pattern>
+    <pattern id="contacts" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="6" height="10" rx="1.2" fill="#cfad78"/></pattern>
+    <g id="tree"><path d="M0 0v-30" stroke="#0a1f34" stroke-width="4"/><path d="M-17-10 0-46l17 36z" fill="#236e73"/><path d="M-13-24 0-62l13 38z" fill="#3ba492"/><path d="M0-62v52h17l-7-14h3z" fill="#164259" opacity=".58"/></g>
+    <g id="dish-wave" fill="none" stroke="#62f3cb" stroke-linecap="round" stroke-width="5"><path class="radio wave1" d="M-13-16Q0-27 13-16"/><path class="radio wave2" d="M-26-29Q0-50 26-29"/><path class="radio wave3" d="M-40-42Q0-73 40-42"/><circle cx="0" cy="0" r="3" fill="#62f3cb"/></g>
+    <g id="goldcoin"><circle r="33" fill="#c47f3a" stroke="#ffd398" stroke-width="1.5"/><circle cy="-4" r="32" fill="url(#sunset)" stroke="#ffe0a6" stroke-width="2"/><circle cy="-4" r="25" fill="none" stroke="#c57f41" stroke-width="2"/><path d="M7-16h-9a7 7 0 0 0 0 14h4a6 6 0 0 1 0 12h-9M0-21v36" stroke="#9e5429" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+    </defs></svg>
   <header class="topbar">
     <button class="icon-button mobile-menu" id="menuToggle" aria-label="Открыть меню">☰</button>
     <a class="brand" href="#overview"><span class="pulse"></span><b>VRG</b><small>TELEMETRY</small></a>
+    <div class="top-readings">
+      <button type="button" class="nav-meter" data-go="gpio"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-theme"/></svg><span id="navLight">Свет —</span></button>
+      <button type="button" class="nav-meter" data-go="sensors"><span id="navClimate">Климат —</span></button>
+      <button type="button" class="nav-meter" data-go="wifi"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wifi"/></svg><span id="navWifi">—</span></button>
+    </div>
     <div class="top-status">
       <span id="clock">--:--:--</span>
       <span class="connection" id="connection"><i></i> соединение…</span>
-      <span class="enhancement-state" id="cdnState" title="Внешние иконки необязательны">🧩 локально</span>
-      <button class="icon-button" id="refreshAll" title="Обновить данные" aria-label="Обновить данные"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span class="fallback-emoji">🔄</span></button>
-      <button class="icon-button cat-toggle active" id="catToggle" title="Показать или спрятать кошку" aria-label="Показать или спрятать кошку" aria-pressed="true">🐾</button>
-      <button class="icon-button" id="themeToggle" title="Переключить тему" aria-label="Переключить тему"><i class="bi bi-circle-half" aria-hidden="true"></i><span class="fallback-emoji">🌓</span></button>
+      <span class="enhancement-state" id="cdnState">Локально</span>
+      <button class="icon-button" id="refreshAll" title="Обновить данные" aria-label="Обновить данные"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <button class="icon-button" id="themeToggle" title="Переключить тему" aria-label="Переключить тему"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-theme"/></svg><span id="themeModeTag">Авто</span></button>
     </div>
   </header>
 
   <aside class="sidebar" id="sidebar" aria-label="Разделы панели">
+    <div class="weather-nav" id="weatherNav">
+      <a class="outside" href="https://yandex.ru/pogoda/ru/togliatti" target="_blank" rel="noopener noreferrer" aria-label="Прогноз Яндекс Погоды в Тольятти">
+        <span>Тольятти <small>↗</small></span><strong id="outsideTemp">—</strong>
+        <span id="outsideDetail">Получаем погоду</span>
+      </a>
+      <div><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><a href="https://yandex.ru/pogoda/ru/togliatti" target="_blank" rel="noopener noreferrer">Яндекс Погода ↗</a></div>
+    </div>
     <nav>
-      <button class="nav-item active" data-tab="overview"><span>🏠</span>Обзор</button>
-      <button class="nav-item" data-tab="servers"><span>🛡️</span>VPN-серверы</button>
-      <button class="nav-item" data-tab="sensors"><span>🌡️</span>DHT11 и история</button>
-      <button class="nav-item" data-tab="gpio"><span>🔌</span>GPIO</button>
-      <button class="nav-item" data-tab="crypto"><span>₿</span>Криптовалюты</button>
-      <button class="nav-item" data-tab="wifi"><span>📶</span>Wi‑Fi</button>
-      <button class="nav-item" data-tab="settings"><span>⚙️</span>Настройки</button>
-      <button class="nav-item" data-tab="ota"><span>🚀</span>OTA</button>
-      <button class="nav-item" data-tab="diagnostics"><span>🩺</span>Диагностика</button>
+      <button class="nav-item active" data-tab="overview"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-overview"/></svg>Обзор</button>
+      <button class="nav-item" data-tab="sensors"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sensors"/></svg>Климат</button>
+      <button class="nav-item" data-tab="pc"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pc"/></svg>Мой ПК<small id="navPc">—</small></button>
+      <button class="nav-item" data-tab="gpio"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gpio"/></svg>Свет и GPIO</button>
+      <button class="nav-item" data-tab="crypto"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crypto"/></svg>Котировки</button>
+      <button class="nav-item" data-tab="wifi"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wifi"/></svg>Wi-Fi</button>
+      <button class="nav-item" data-tab="settings"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>Настройки</button>
+      <button class="nav-item" data-tab="ota"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ota"/></svg>Обновление</button>
+      <button class="nav-item" data-tab="diagnostics"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diagnostics"/></svg>Диагностика</button>
     </nav>
     <div class="device-stamp">
       <span id="deviceName">ESP8266</span>
@@ -42,204 +87,623 @@
   </aside>
 
   <main class="workspace">
-    <section class="tab active" id="overview">
-      <div class="page-head">
-        <div><p class="eyebrow">LIVE ENVIRONMENT</p><h1>Состояние пространства</h1><p>Реальные данные NodeMCU и подключённого DHT11.</p></div>
-        <button class="secondary" id="customizeCards">Настроить карточки</button>
+    <section class="horizon" aria-label="Климат в комнате">
+      <svg viewBox="0 0 1320 212" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="skyBlend" x2="0" y2="1"><stop stop-color="var(--zenith)"/><stop offset=".48" stop-color="var(--sky)"/><stop offset=".73" stop-color="var(--horizon)"/><stop offset="1" stop-color="var(--ridge)"/></linearGradient>
+          <linearGradient id="volga" x2="0" y2="1"><stop stop-color="var(--horizon)"/><stop offset=".2" stop-color="var(--river)"/><stop offset="1" stop-color="var(--shore)"/></linearGradient>
+          <linearGradient id="skyMist" x2="0" y2="1"><stop stop-color="#f8f2e9" stop-opacity="0"/><stop offset=".7" stop-color="#e6fafc"/><stop offset="1" stop-color="#e6fafc" stop-opacity="0"/></linearGradient>
+          <radialGradient id="orbGlow"><stop stop-color="var(--sunlight)" stop-opacity=".85"/><stop offset=".48" stop-color="var(--sunlight)" stop-opacity=".26"/><stop offset="1" stop-color="var(--sunlight)" stop-opacity="0"/></radialGradient>
+          <path id="pine" d="M0 0l-5 12 3-1-6 10 5-2-8 12 6-2-8 12 12-3v6h2v-6l12 3-8-12 6 2-8-12 5 2-6-10 3 1Z"/>
+          <path id="sail" d="M0 0v-22L-12-1ZM2-18V0h9ZM-16 2h30l-5 4H-11Z"/>
+          <pattern id="starDust" width="207" height="87" patternUnits="userSpaceOnUse"><path d="M24 28h.1M158 46h.1M114 75h.1M49 10h.1M79 64h.1M183 3h.1M56 36h.1" stroke="#fefbda" stroke-width="1.7" stroke-linecap="round"/><circle cx="131" cy="24" r="1.4" fill="white"/></pattern>
+          <mask id="crescent"><circle r="23" fill="white"/><circle cx="10" cy="-7" r="21" fill="black"/></mask>
+        </defs>
+        <rect width="1320" height="212" fill="url(#skyBlend)"/>
+        <rect width="1320" height="138" fill="url(#starDust)" class="sky-stars"/>
+        <g class="celestial"><circle r="142" fill="url(#orbGlow)"/><circle r="66" fill="none" stroke="var(--sunlight)" opacity=".17"/><circle r="43" fill="var(--sunlight)" opacity=".1"/><circle r="25" fill="#fff5c3" class="sun-disc"/><circle r="24" fill="#fffae7" mask="url(#crescent)" class="moon-disc"/></g>
+        <g class="sky-clouds" fill="var(--sunlight)">
+          <path d="M570 84q55-9 85-6 24-19 79-7 58-1 75 6l86 4-185 6Z"/>
+          <path d="M1020 64l108-10 39-2q29-20 65-10l26 7q28-2 62 7v9l-96-4Z"/>
+          <path d="M738 29l67-5q12-8 47-5 20-5 43 2l67 7Z"/>
+        </g>
+        <path fill="var(--ridge)" opacity=".65" d="M0 95L320 90 500 114 675 94 711 97 764 81 814 94 860 89 893 108 931 103 959 124 1028 112 1084 122 1123 105 1150 108 1205 81 1247 93 1320 62V163H0Z"/>
+        <path fill="var(--ridge)" d="M0 103L512 127 638 111 668 93 727 101 768 118 804 111 892 132 942 123 998 139 1071 123 1116 129 1149 109 1184 103 1235 119 1320 81V164H0Z"/>
+        <path fill="var(--shore)" opacity=".74" d="M0 154V73L541 111 611 107 710 141 766 139 807 145 931 148 1019 147 1119 142 1221 124 1240 128 1320 104V159Z"/>
+        <rect y="64" width="1320" height="115" fill="url(#skyMist)" class="sky-haze"/>
+        <path fill="url(#volga)" d="M0 151H1320V212H0Z"/>
+        <g fill="none" stroke="var(--sunlight)" stroke-linecap="round">
+          <path d="M876 158h99m50 0h119m-483 10h125m282 1h146m-382 24h105m151-13h71m-375 2h75m257-25h139" opacity=".34"/>
+          <path class="glitter" stroke-width="2" d="M958 153h105m-91 4h69m-47 4h62m-87 5h54m-22 6h44m-58 5h22m5 7h15m-38 10h13m-4 9h6"/>
+        </g>
+        <use href="#sail" transform="translate(1137 173) scale(.8)" fill="var(--ink)" opacity=".83"/>
+        <path d="M763 57q9-2 14 6 3-7 14-8m-19-9q6 0 9 4 2-5 9-5M1108 83q7 1 11 6 3-7 12-7" stroke="var(--shore)" fill="none" stroke-width="2" class="sky-birds"/>
+        <g fill="var(--shore)">
+          <path d="M0 91L470 101 551 141 620 145 684 171 773 186 886 211H0ZM1320 143l-48 12-22 10-49 14-12 8-65 13-65 12h261Z"/>
+          <use href="#pine" transform="translate(1278 62) scale(2.6)"/><use href="#pine" transform="translate(1238 113) scale(1.6)"/>
+          <use href="#pine" transform="translate(1309 80) scale(2.1)"/><use href="#pine" transform="translate(1206 142) scale(.97)"/>
+          <use href="#pine" transform="translate(682 115) scale(1.5)"/><use href="#pine" transform="translate(725 134) scale(1.2)"/><use href="#pine" transform="translate(651 89) scale(2)"/>
+        </g>
+      </svg>
+      <div class="horizon-copy">
+        <div class="sky-heading"><span id="skyPhase">Климат дома</span><span id="skyStatus">Данные ESP</span></div>
+        <div class="sky-instruments">
+          <button type="button" data-go="sensors"><small>В комнате</small><b id="skyTemp">—</b><span> °C</span></button>
+          <button type="button" data-go="sensors"><small>Влажность</small><b id="skyHumidity">—</b><span> %</span></button>
+          <button type="button" data-go="gpio"><small>Свет</small><b id="skyLight">—</b><span> %</span></button>
+        </div>
       </div>
-      <div class="ops-ribbon" aria-label="Краткое состояние устройства">
-        <article class="ops-command health"><span class="ops-emoji">🧠</span><div><small>Общее состояние</small><strong id="opsHealth">Сбор данных</strong><p id="opsHealthDetail">ожидание API</p></div></article>
-        <article class="ops-command"><span class="ops-emoji">📡</span><div><small>Локальная сеть</small><strong id="opsNetwork">—</strong><p id="opsNetworkDetail">Wi‑Fi ещё не проверен</p></div></article>
-        <article class="ops-command"><span class="ops-emoji">🛡️</span><div><small>VPN-пульс</small><strong id="opsServers">—</strong><p id="opsServersDetail">ожидание ICMP</p></div></article>
-        <article class="ops-command"><span class="ops-emoji">🌡️</span><div><small>Микроклимат</small><strong id="opsSensor">—</strong><p id="opsSensorDetail">DHT11 ещё не прочитан</p></div></article>
-        <article class="ops-command"><span class="ops-emoji">🧩</span><div><small>Ресурсы</small><strong id="opsMemory">—</strong><p id="opsMemoryDetail">память ещё не измерена</p></div></article>
+    </section>
+    <section class="tab active" id="overview">
+      <div class="page-head"><div><h1>Обзор</h1><p>Домашняя станция · ESP8266</p></div><button class="secondary" id="customizeCards"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>Настроить карточки</button></div>
+      <div class="instrument overview-instrument">
+        <div class="instrument-row">
+          <div class="instrument-copy"><div class="instrument-label">Станция работает</div><div class="instrument-value"><span id="homeUptime">—</span></div><div class="instrument-detail"><span id="homeStart">Связываемся с устройством</span></div><button class="scene-link" data-go="pc"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pc"/></svg><span id="homePc">Мой ПК</span><span>›</span></button></div>
+          <svg class="scene" viewBox="0 0 370 196" aria-hidden="true">
+            <ellipse cx="184" cy="177" rx="159" ry="12" fill="#030f1e" opacity=".52"/>
+            <g class="float-slow"><circle fill="#ffcf89" cx="265" cy="63" r="32"/><path d="M259 46h42m-55 33h28" stroke="#ffe0ab" stroke-width="2"/></g>
+<path d="m8 158 54-57 21 5 54-55 69 67 21-19 18 2 47-31 63 89z" fill="#255273"/>
+<path d="m58 155 56-46 39 15 38-42 70 43 23-19 70 51z" fill="#18455d"/>
+<ellipse cx="187" cy="165" rx="162" ry="15" fill="#18415a"/>
+<use href="#tree" transform="translate(66 166) scale(1.3)"/><use href="#tree" transform="translate(297 160) scale(1.45)"/>
+<path d="M94 111 154 65l64 47v53H94Z" fill="url(#metal)" stroke="#668ead"/>
+<path d="m218 112 56-11v54l-56 10Z" fill="#102d47" stroke="#416c86"/>
+<path d="M152 65 218 115 289 100 221 52Z" fill="url(#glass)" stroke="#79c5cc" stroke-width="2"/>
+<path d="m86 115 68-53 65 53 69-14" stroke="#a9d8e6" fill="none" stroke-width="5"/>
+<path d="M140 165v-40h26v40" fill="#17344b"/><circle cx="160" cy="145" r="2" fill="#ffc881"/>
+<path class="cabin-light" fill="#ffcf89" d="M104 121h24v22h-24zm71 0h24v22h-24zm-30-28h18v16h-18zm83 24 31-6v22l-31 6z"/><path d="M116 121v22m71-22v22m-83-11h24m47 0h24m44-18v21" stroke="#5b5048" stroke-width="2.4"/>
+<path fill="#447a88" d="M140 166h27l25 16h-95z"/><use href="#tree" transform="translate(89 172) scale(.67)"/><use href="#tree" transform="translate(280 169) scale(.69)"/>
+<use href="#dish-wave" transform="translate(154 48) scale(.64)"/>
+          </svg>
+        </div>
+        <div class="ops-ribbon" aria-label="Краткое состояние устройства">
+          <button type="button" class="ops-command" data-go="diagnostics"><span class="ops-emoji"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diagnostics"/></svg></span><div><small>Система</small><strong id="opsHealth">—</strong><p id="opsHealthDetail">Ожидание</p></div></button>
+          <button type="button" class="ops-command" data-go="wifi"><span class="ops-emoji"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wifi"/></svg></span><div><small>Локальная сеть</small><strong id="opsNetwork">—</strong><p id="opsNetworkDetail">Ожидание</p></div></button>
+          <button type="button" class="ops-command" data-go="gpio"><span class="ops-emoji"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg></span><div><small>Свет в комнате</small><strong id="opsLight">—</strong><p>Датчик A0</p></div></button>
+          <button type="button" class="ops-command" data-go="sensors"><span class="ops-emoji"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sensors"/></svg></span><div><small>Микроклимат</small><strong id="opsSensor">—</strong><p id="opsSensorDetail">Ожидание</p></div></button>
+          <button type="button" class="ops-command" data-go="diagnostics"><span class="ops-emoji"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-memory"/></svg></span><div><small>Память</small><strong id="opsMemory">—</strong><p id="opsMemoryDetail">Ожидание</p></div></button>
+        </div>
       </div>
       <div class="alert-strip hidden" id="sensorAlert"></div>
       <div class="hero-grid">
         <article class="metric-card temperature" data-card="temperature">
-          <div class="metric-label"><span>Температура</span><b id="tempState">ОЖИДАНИЕ</b></div>
+          <div class="metric-label"><span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sensors"/></svg>Температура</span><b id="tempState">Ожидание</b></div>
           <div class="metric-value"><strong id="temperature">—</strong><em>°C</em></div>
-          <div class="spark chart-mount" id="tempSpark"></div>
-          <div class="metric-foot"><span>MIN <b id="tempMin">—</b></span><span>AVG <b id="tempAvg">—</b></span><span>MAX <b id="tempMax">—</b></span></div>
+          <div class="spark chart-mount" id="tempSpark" title="Температура за последние 3 часа"></div>
+          <div class="metric-foot"><span>Мин. <b id="tempMin">—</b></span><span>Ср. <b id="tempAvg">—</b></span><span>Макс. <b id="tempMax">—</b></span></div>
         </article>
         <article class="metric-card humidity" data-card="humidity">
-          <div class="metric-label"><span>Влажность</span><b id="humidityState">ОЖИДАНИЕ</b></div>
+          <div class="metric-label"><span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-drop"/></svg>Влажность</span><b id="humidityState">Ожидание</b></div>
           <div class="metric-value"><strong id="humidity">—</strong><em>%</em></div>
-          <div class="spark chart-mount" id="humiditySpark"></div>
-          <div class="metric-foot"><span>MIN <b id="humidityMin">—</b></span><span>AVG <b id="humidityAvg">—</b></span><span>MAX <b id="humidityMax">—</b></span></div>
+          <div class="spark chart-mount" id="humiditySpark" title="Влажность за последние 3 часа"></div>
+          <div class="metric-foot"><span>Мин. <b id="humidityMin">—</b></span><span>Ср. <b id="humidityAvg">—</b></span><span>Макс. <b id="humidityMax">—</b></span></div>
         </article>
       </div>
       <div class="status-grid">
-        <article class="status-card" data-card="wifi"><span class="card-icon">📶</span><div><small>WI‑FI</small><strong id="overviewSsid">—</strong><p id="overviewRssi">нет данных</p></div></article>
-        <article class="status-card" data-card="memory"><span class="card-icon">🧠</span><div><small>СВОБОДНО RAM</small><strong id="overviewHeap">—</strong><p id="overviewFrag">фрагментация —</p></div></article>
-        <article class="status-card" data-card="uptime"><span class="card-icon">⏱️</span><div><small>UPTIME</small><strong id="overviewUptime">—</strong><p id="overviewIp">IP —</p></div></article>
-        <article class="status-card" data-card="sensor"><span class="card-icon">🌡️</span><div><small>DHT11 / D7</small><strong id="overviewReads">—</strong><p id="overviewErrors">ошибки —</p></div></article>
-        <article class="status-card" data-card="servers"><span class="card-icon">🛡️</span><div><small>VPN-УЗЛЫ</small><strong id="overviewServers">—</strong><p id="overviewPing">средний ping —</p></div></article>
+        <article class="status-card" data-card="wifi"><span class="card-icon"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wifi"/></svg></span><div><small>Wi-Fi</small><strong id="overviewSsid">—</strong><p id="overviewRssi">нет данных</p></div></article>
+        <article class="status-card" data-card="memory"><span class="card-icon"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-memory"/></svg></span><div><small>Свободная память</small><strong id="overviewHeap">—</strong><p id="overviewFrag">фрагментация —</p></div></article>
+        <article class="status-card" data-card="uptime"><span class="card-icon"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></span><div><small>С запуска</small><strong id="overviewUptime">—</strong><p id="overviewIp">IP —</p></div></article>
+        <article class="status-card" data-card="sensor"><span class="card-icon"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sensors"/></svg></span><div><small>DHT11 / D7</small><strong id="overviewReads">—</strong><p id="overviewErrors">ошибки —</p></div></article>
+        <article class="status-card" data-card="archive"><span class="card-icon"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diagnostics"/></svg></span><div><small>Архив климата</small><strong id="archivePoints">—</strong><p>Записей в LittleFS</p></div></article>
       </div>
       <div class="panel compact">
-        <div class="panel-head"><div><p class="eyebrow">RECENT EVENTS</p><h2>Последние события</h2></div><button class="text-button" data-go="diagnostics">Весь журнал →</button></div>
+        <div class="panel-head"><div><h2>Последние события</h2><p>До 10 последних записей с запуска</p></div><button class="text-button" data-go="diagnostics">Весь журнал →</button></div>
         <div id="recentEvents" class="event-list"><div class="empty">Журнал загружается…</div></div>
       </div>
     </section>
 
-    <section class="tab" id="servers">
-      <div class="page-head">
-        <div><p class="eyebrow">VPN SERVER PULSE</p><h1>Сеть под контролем.</h1><p>Последовательная ICMP-проверка VPN-узлов самим ESP8266. Отсутствие ответа не доказывает отказ VPN.</p></div>
-        <button class="primary" id="addServer">Добавить сервер</button>
-      </div>
-      <div class="server-summary-grid">
-        <article><small>ДОСТУПНЫ</small><strong id="serversOnline">—</strong></article>
-        <article><small>СРЕДНИЙ PING</small><strong id="serversAverage">—</strong></article>
-        <article><small>🚀 САМЫЙ БЫСТРЫЙ</small><strong id="serversFastest">—</strong></article>
-        <article><small>⚠️ БЕЗ ОТВЕТА</small><strong id="serversFailed">—</strong></article>
-        <article><small>ПОЛНЫЙ ЦИКЛ</small><strong id="serversCycle">—</strong></article>
-        <article><small>ЛИМИТ</small><strong id="serversLimit">12</strong></article>
-      </div>
-      <div class="panel-head server-heading"><div><h2>Узлы сети</h2><p id="serversCaption">Ожидание первого цикла проверки</p></div><span class="badge" id="serversState">мониторинг</span></div>
-      <p class="server-open-hint">Каждый результат основан на трёх ICMP-запросах. Доступность подтверждается минимум двумя ответами.</p>
-      <div class="server-grid" id="serverGrid"><div class="empty">Список серверов загружается…</div></div>
-      <div class="server-history-head panel compact">
-        <div><h2>История всех узлов</h2><p>Каждый блок показывает последние 48 серий по три ICMP-запроса. Красный разрыв означает менее двух ответов.</p></div>
-        <div class="vpn-range-tools"><label>С<input id="vpnDateFrom" type="datetime-local"></label><label>По<input id="vpnDateTo" type="datetime-local"></label><button class="secondary" id="applyVpnRange">Применить</button><button class="text-button" id="resetVpnRange">Сбросить</button><span class="badge" id="vpnChartEngine">локальный canvas</span></div>
-      </div>
-      <div class="vpn-history-grid" id="vpnHistoryGrid"><div class="empty">История VPN-серверов загружается…</div></div>
-      <div class="panel compact server-controls">
-        <label>Шаг между проверками, миллисекунд
-          <input id="serverPingStep" type="number" min="800" max="60000" step="100">
-        </label>
-        <button class="secondary" id="saveServerInterval">Сохранить интервал</button>
-        <p class="form-note">Один ICMP-запрос выполняется за шаг. Полный цикл зависит от количества серверов и времени ожидания ответа.</p>
-      </div>
-    </section>
-
     <section class="tab" id="sensors">
-      <div class="page-head"><div><p class="eyebrow">D7 · GPIO13</p><h1>DHT11 и история среды</h1><p>Текущее измерение и временные графики в одном рабочем окне.</p></div><div class="sensor-actions"><span class="badge" id="sensorFreshness">ожидание</span><button class="secondary" id="refreshHistory">↻ Обновить историю</button></div></div>
-      <div class="two-column sensor-summary">
-        <div class="panel">
-          <h2>Текущее измерение</h2>
-          <div class="reading-pair"><div><small>ТЕМПЕРАТУРА</small><strong id="sensorTemperature">—</strong><span>°C</span></div><div><small>ВЛАЖНОСТЬ</small><strong id="sensorHumidity">—</strong><span>%</span></div></div>
-          <dl class="detail-list"><div><dt>Интервал</dt><dd id="sensorInterval">—</dd></div><div><dt>Успешных чтений</dt><dd id="sensorReads">—</dd></div><div><dt>Ошибок</dt><dd id="sensorErrors">—</dd></div><div><dt>Возраст значения</dt><dd id="sensorAge">—</dd></div></dl>
+      <div class="page-head"><div><h1>Климат комнаты</h1><p>DHT11 · D7 и освещённость · A0</p></div><div class="sensor-actions"><span class="badge" id="sensorFreshness">ожидание</span><button class="secondary" id="refreshHistory"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg>Обновить историю</button></div></div>
+      <div class="instrument sensors-instrument">
+        <div class="instrument-row">
+          <div class="instrument-copy"><div class="instrument-label">Последнее измерение</div><div class="instrument-value"><span id="sensorTemperature">—</span><small> °C</small> <span id="sensorHumidity">—</span><small> %</small></div><div class="instrument-detail"><span id="freshCaption">Ожидаем показания DHT11</span></div><div class="meter"><i id="freshMeter"></i></div></div>
+          <svg class="scene" viewBox="0 0 370 196" aria-hidden="true">
+            <ellipse cx="184" cy="177" rx="159" ry="12" fill="#030f1e" opacity=".52"/>
+            <path d="M85 169 264 169 310 184 47 184Z" fill="#173b54"/>
+<g transform="translate(90 104)"><path d="M0 39Q-18 4-5-42M-7 13Q7-10 23-17M-9-3Q-23-20-42-21" fill="none" stroke="#6bceae" stroke-width="4"/>
+<path d="M-5-22Q-39-45-17-76Q14-62-5-22M-23-16Q-24-51-64-39Q-54-4-23-16M3-1Q36 4 38-36Q9-35 3-1M-10 19Q-20-10-49 2Q-37 25-10 19" fill="#4fc49c"/>
+<path d="M-42 30H18L10 71H-34Z" fill="url(#sunset)"/><rect x="-45" y="27" width="66" height="9" rx="3" fill="#ffc88e"/></g>
+<g stroke="#c6a575" stroke-width="5"><path d="M157 135v41m18-41v41m19-41v41m18-41v41"/></g><rect x="131" y="37" width="105" height="113" rx="10" fill="#145083"/>
+<rect x="125" y="30" width="104" height="113" rx="10" fill="#4ca8ce" stroke="#85d5f3" stroke-width="2"/><rect x="136" y="44" width="81" height="74" rx="4" fill="url(#vents)"/>
+<path d="M144 131h37" stroke="#22628b" stroke-width="5" stroke-linecap="round"/><circle cx="208" cy="131" r="4" class="blink" fill="#94f9da"/>
+<g fill="#203f5b" stroke="#9cd8e9" stroke-width="3"><path d="M272 125V55a10 10 0 0 1 20 0v70a22 22 0 1 1-20 0Z"/></g>
+<path id="mercury" d="M282 140V62" stroke="#ff9b73" stroke-width="8" stroke-linecap="round"/><circle cx="282" cy="145" r="14" fill="#ff9b73"/>
+<path d="M304 56h14m-14 16h7m-7 16h14m-14 16h7" stroke="#82acc4" stroke-width="3"/>
+<path class="float-slow" d="M254 11q-21 27 0 31 21-4 0-31" fill="#77d7ed"/>
+          </svg>
         </div>
-        <div class="panel">
-          <h2>Статистика короткой истории</h2>
-          <table class="stats-table"><thead><tr><th>Показатель</th><th>MIN</th><th>AVG</th><th>MAX</th></tr></thead><tbody><tr><td>Температура</td><td id="tableTempMin">—</td><td id="tableTempAvg">—</td><td id="tableTempMax">—</td></tr><tr><td>Влажность</td><td id="tableHumidityMin">—</td><td id="tableHumidityAvg">—</td><td id="tableHumidityMax">—</td></tr></tbody></table>
-          <a class="button secondary full" href="/api/history.csv" download>Скачать историю CSV</a>
-        </div>
+        <dl class="facts"><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Шаг чтения</dt><dd id="sensorInterval">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pulse"/></svg>Успешно</dt><dd id="sensorReads">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg>Ошибки</dt><dd id="sensorErrors">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg>С замера</dt><dd id="sensorAge">—</dd></div></dl>
+      </div>
+      <div class="panel sensor-statistics">
+          <div class="panel-head"><div><h2>Статистика за период</h2><p id="sensorStatCount">Выберите интервал ниже</p></div><button type="button" class="secondary" id="climateDownload"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Весь архив CSV</button></div>
+          <table class="stats-table"><thead><tr><th>Показатель</th><th>Мин.</th><th>Ср.</th><th>Макс.</th></tr></thead><tbody><tr><td>Температура</td><td id="tableTempMin">—</td><td id="tableTempAvg">—</td><td id="tableTempMax">—</td></tr><tr><td>Влажность</td><td id="tableHumidityMin">—</td><td id="tableHumidityAvg">—</td><td id="tableHumidityMax">—</td></tr></tbody></table>
       </div>
       <div class="panel compact history-toolbar sensor-timeline-toolbar">
         <div class="history-meta"><span class="badge" id="chartEngine">локальный график</span><strong id="historyPointCount">0 точек</strong><small id="historyNotice">История загружается…</small></div>
-        <div class="history-ranges" aria-label="Период графика"><button class="secondary" data-history-range="900">15 минут</button><button class="secondary" data-history-range="3600">1 час</button><button class="secondary" data-history-range="10800">3 часа</button><button class="secondary active" data-history-range="86400">24 часа</button><button class="secondary" data-history-range="604800">7 дней</button><button class="secondary" data-history-range="2592000">30 дней</button></div>
+        <div class="history-ranges" aria-label="Период графика"><button class="secondary" data-history-range="900">15 минут</button><button class="secondary" data-history-range="3600">1 час</button><button class="secondary" data-history-range="10800">3 часа</button><button class="secondary active" data-history-range="86400">24 часа</button><button class="secondary" data-history-range="604800">7 дней</button><button class="secondary" data-history-range="2592000">30 дней</button><button class="secondary" data-history-range="7776000">90 дней</button></div>
       </div>
-      <div class="history-grid">
+      <div class="segments tab-strip" data-switch="ambient" role="tablist" aria-label="Графики комнаты"><button type="button" role="tab" id="ambient-temp-tab" aria-controls="ambient-temp" aria-selected="true" tabindex="0">Температура</button><button type="button" role="tab" id="ambient-humid-tab" aria-controls="ambient-humid" aria-selected="false" tabindex="-1">Влажность</button><button type="button" role="tab" id="ambient-light-tab" aria-controls="ambient-light" aria-selected="false" tabindex="-1">Освещённость</button></div>
+      <div role="tabpanel" class="" id="ambient-temp" aria-labelledby="ambient-temp-tab">
         <div class="panel chart-panel temperature-chart">
-          <div class="chart-title"><div><h2>Температура</h2><p>Тепловой профиль за выбранный период</p></div><strong id="chartTempLatest">— °C</strong></div>
-          <div class="chart-stats"><span>MIN <b id="chartTempMin">—</b></span><span>AVG <b id="chartTempAvg">—</b></span><span>MAX <b id="chartTempMax">—</b></span></div>
+          <div class="chart-title"><div><h2>Температура</h2><p>Изменение температуры, °C</p></div><strong id="chartTempLatest">— °C</strong></div>
+          <div class="chart-stats"><span>Мин. <b id="chartTempMin">—</b></span><span>Ср. <b id="chartTempAvg">—</b></span><span>Макс. <b id="chartTempMax">—</b></span></div>
           <div class="chart-canvas chart-mount" id="temperatureChart"></div>
         </div>
+      </div>
+      <div role="tabpanel" class="" id="ambient-humid" aria-labelledby="ambient-humid-tab" hidden>
         <div class="panel chart-panel humidity-chart">
-          <div class="chart-title"><div><h2>Влажность</h2><p>Изменение влажности за тот же период</p></div><strong id="chartHumidityLatest">— %</strong></div>
-          <div class="chart-stats"><span>MIN <b id="chartHumidityMin">—</b></span><span>AVG <b id="chartHumidityAvg">—</b></span><span>MAX <b id="chartHumidityMax">—</b></span></div>
+          <div class="chart-title"><div><h2>Влажность</h2><p>Относительная влажность, %</p></div><strong id="chartHumidityLatest">— %</strong></div>
+          <div class="chart-stats"><span>Мин. <b id="chartHumidityMin">—</b></span><span>Ср. <b id="chartHumidityAvg">—</b></span><span>Макс. <b id="chartHumidityMax">—</b></span></div>
           <div class="chart-canvas chart-mount" id="humidityChart"></div>
         </div>
       </div>
+      <div role="tabpanel" class="" id="ambient-light" aria-labelledby="ambient-light-tab" hidden>
+        <div class="panel archive">
+          <div class="panel-head"><div><h2>Освещённость</h2><p id="sensorSunPeriod">Архив за последние 7 дней</p></div><button type="button" class="text-button" data-go="gpio">Перейти к A0 →</button></div>
+          <article class="trend" data-trend="sun">
+            <header><h3>Освещённость · A0</h3><span data-last>—</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Освещённость · A0, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" id="pc" data-status="waiting">
+      <div class="page-head pc-heading">
+        <div><h1>Мой ПК</h1><p><span id="pcIp">—</span> · <span id="pcProbe">Ожидаем ответ ESP</span></p><button class="text-button" type="button" data-config="network">Настроить адрес ПК →</button></div>
+        <span class="pc-signal" role="status"><i></i><strong id="pcState">Проверяем связь</strong></span>
+      </div>
+      <div class="pc-console">
+        <div class="pc-live">
+          <div class="pc-counter">
+            <h2 id="pcCounterLabel">Текущий сеанс</h2>
+            <div class="pc-digits" id="pcDuration">—</div>
+            <p id="pcSince">Первый замер займёт несколько секунд</p>
+          </div>
+          <svg class="pc-scene" viewBox="0 0 374 206" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="pcSky" x2="0" y2="1"><stop stop-color="#203965"/><stop offset=".58" stop-color="#377f9b"/><stop offset="1" stop-color="#ffbf88"/></linearGradient>
+              <linearGradient id="pcBezel" x2="0.8" y2="1"><stop stop-color="#a8c9da"/><stop offset=".48" stop-color="#58798f"/><stop offset="1" stop-color="#375069"/></linearGradient>
+              <clipPath id="pcGlass"><rect x="61" y="21" width="216" height="123" rx="4"/></clipPath>
+            </defs>
+            <ellipse cx="187" cy="189" rx="180" ry="12" fill="#030f1e" opacity=".55"/>
+            <g stroke="#64829d" stroke-linejoin="round"><path fill="#213b54" d="M143 156h52l5 22 17 4v4h-96v-4l17-4z"/><path fill="#49647b" d="M140 178h58l19 4h-96z"/></g>
+            <rect x="52" y="12" width="234" height="147" rx="10" fill="#102235" stroke="url(#pcBezel)" stroke-width="3"/>
+            <g clip-path="url(#pcGlass)">
+              <rect x="61" y="21" width="216" height="123" fill="#142740"/>
+              <g class="pc-land">
+                <path fill="url(#pcSky)" d="M61 21h216v123H61z"/>
+                <circle cx="204" cy="80" r="31" fill="#ffe5aa"/>
+                <g class="pc-wind" stroke="#dcf8ff" stroke-width="2" stroke-linecap="round" opacity=".55"><path d="M96 54h46m-25 6h13m102-18h22m-83 22h15"/></g>
+                <path fill="#448aa0" d="m52 93 47-31 31 16 24-12 49 34 31-23 31 1 22-18v85H52z"/>
+                <path fill="#255775" d="m52 77 53 24 52-13 61 24 61-30v67H52z"/>
+                <path fill="#62d8d0" d="M61 106h216v38H61z"/>
+                <path fill="#1e4561" d="m61 103 83 11-27 4 50 11 7 15H61zm216-15-57 22 31 3-44 12 70 8z"/>
+                <path class="pc-ripple" stroke="#ddffef" stroke-width="2" stroke-linecap="round" d="M175 110h30m-34 5h40m-23 6h14m-27 6h16"/>
+                <path fill="#0b2f48" d="m61 120 68 19 39 5H61zm216-6-94 30h94z"/>
+              </g>
+              <g class="pc-moon" fill="#a6c1dc"><path d="M182 65a23 23 0 1 1-28 33 23 23 0 0 0 28-33Z"/><circle cx="125" cy="78" r="2"/><circle cx="204" cy="55" r="2"/><path d="m211 91 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+            </g>
+            <path d="M165 151h8" stroke="#839eb6" stroke-width="2" stroke-linecap="round"/>
+            <rect x="299" y="57" width="53" height="128" rx="6" fill="#132941" stroke="url(#pcBezel)" stroke-width="2"/>
+            <path d="M308 69h18m-18 7h12" stroke="#748da5" stroke-width="2" stroke-linecap="round"/>
+            <circle class="pc-led" cx="341" cy="70" r="3" fill="currentColor"/>
+            <g stroke="#3b5972" stroke-width="2"><circle cx="325.5" cy="109" r="17"/><circle cx="325.5" cy="151" r="17"/></g>
+            <g stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 9">
+              <circle class="pc-fan" cx="325.5" cy="109" r="12"/><circle class="pc-fan" cx="325.5" cy="151" r="12"/>
+            </g>
+            <path d="M59 177h91l-6 11H43z" fill="#375677" stroke="#7696ad"/>
+            <path d="M62 181h79m-84 4h78" stroke="#193650" stroke-width="2" stroke-dasharray="5 2"/>
+          </svg>
+        </div>
+        <dl class="pc-totals">
+          <div><dt><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Сегодня</dt><dd id="pcToday">—</dd></div>
+          <div><dt><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg>За 7 дней</dt><dd id="pcWeek">—</dd></div>
+          <div><dt><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v6l4 2"/></svg>За 30 дней</dt><dd id="pcMonth">—</dd></div>
+        </dl>
+      </div>
+      <section class="panel pc-week-panel"><div class="panel-head"><div><h2>Активность за неделю</h2><p>Выберите день, чтобы увидеть интервалы работы.</p></div></div><div class="pc-week-bars" id="pcWeekBars"></div></section>
+      <section class="pc-history" id="pcDayPanel" aria-labelledby="pcHistoryTitle">
+        <div class="pc-history-head">
+          <div><h2 id="pcHistoryTitle">Когда работал ПК</h2><p id="pcDayInfo">Загружаем историю</p></div>
+          <div class="pc-picker">
+            <button type="button" id="pcPrev" aria-label="Предыдущий день">‹</button>
+            <input id="pcDate" aria-label="День наблюдения" type="date">
+            <button type="button" id="pcNext" aria-label="Следующий день">›</button>
+            <button type="button" id="pcNow">Сегодня</button>
+          </div>
+        </div>
+        <div class="pc-chart-tools">
+          <div class="pc-scopes" role="group" aria-label="Масштаб шкалы">
+            <button type="button" id="pcDaily" aria-pressed="true">Сутки</button>
+            <button type="button" id="pcHour" aria-pressed="false">Последний час</button>
+          </div>
+          <div class="pc-legend"><span>В сети</span><span>Нет ответа</span><span>Нет замеров</span></div>
+        </div>
+        <div id="pcTrack" class="pc-track" role="img" aria-label="Шкала доступности"></div>
+        <div class="pc-scale" id="pcScale" aria-hidden="true"></div>
+        <div id="pcPeriods" class="pc-periods"></div>
+        <p id="pcNote" class="pc-note"></p>
+      </section>
     </section>
 
     <section class="tab" id="gpio">
-      <div class="page-head"><div><p class="eyebrow">NODEMCU PIN MAP</p><h1>GPIO</h1><p>D7 занят DHT11. Загрузочные и UART-контакты защищены от изменения.</p></div><button class="primary" id="saveGpio">Сохранить GPIO</button></div>
-      <div class="pin-legend"><span><i class="pin-dot free"></i>свободен</span><span><i class="pin-dot used"></i>занят</span><span><i class="pin-dot danger"></i>загрузочный</span></div>
-      <div class="gpio-board"><div class="board-core"><small>ESP8266</small><strong>NODEMCU</strong><span>Wi‑Fi · 80 MHz</span></div><div class="gpio-list" id="gpioList"><div class="empty">Чтение распиновки…</div></div></div>
+      <div class="page-head">
+        <div><h1>Свет и GPIO</h1><p>Освещённость на A0 и уровни цифровых контактов</p></div>
+        <button class="secondary" id="gpioRefresh"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg>Обновить</button>
+      </div>
+      <div class="instrument gpio-instrument">
+        <div class="instrument-row light-row">
+          <div class="instrument-copy">
+            <div class="instrument-label">Освещённость · A0</div>
+            <div class="instrument-value"><span id="lightValue">—</span><small> %</small></div>
+            <div class="instrument-detail" id="lightCaption">Получаем показание аналогового входа</div>
+            <div class="meter"><i id="lightMeter"></i></div>
+          </div>
+          <svg class="scene light-scene" viewBox="0 0 360 218" aria-hidden="true">
+            <defs>
+              <radialGradient id="sunGlow"><stop stop-color="#ffd36c" stop-opacity=".85"/><stop offset="1" stop-color="#ffa44d" stop-opacity="0"/></radialGradient>
+              <linearGradient id="lightPcb" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#387e8a"/><stop offset="1" stop-color="#145060"/></linearGradient>
+            </defs>
+            <ellipse cx="187" cy="198" rx="131" ry="12" fill="#041122" opacity=".58"/>
+            <g id="lightSun" opacity=".28">
+              <circle cx="236" cy="68" r="77" fill="url(#sunGlow)"/>
+              <g class="sun-rays" fill="none" stroke="#ffd681" stroke-width="4" stroke-linecap="round">
+                <path d="M236 21v11m0 72v11m-47-47h11m72 0h11m-80-33 8 8m50 50 8 8m-66 0 8-8m50-50 8-8"/>
+              </g>
+              <circle cx="236" cy="68" r="26" fill="#ffda87"/>
+              <path d="M218 58q7-11 20-9" stroke="#fff1bc" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M189 86l-24 13m34 0-23 17m37-1-26 20" fill="none" stroke="#ffc177" stroke-width="3" class="trace"/>
+            </g>
+            <path d="M269 157h52m-52 14h52m-52 14h52" stroke="#c1d9e7" stroke-width="6" stroke-linecap="round"/>
+            <path d="M72 121h206v72H72z" fill="#092632"/>
+            <rect x="63" y="115" width="216" height="72" rx="11" fill="url(#lightPcb)" stroke="#73bfca" stroke-width="2"/>
+            <path d="M156 133h17l14 14h70m-101 23h21l10-10h70m-36-13v-17h21" stroke="#71bdb1" stroke-width="2" fill="none"/>
+            <rect x="188" y="137" width="31" height="31" rx="4" fill="#0b2031" stroke="#accbd4" stroke-width="2"/>
+            <path d="M196 131v6m8-6v6m8-6v6m-16 31v6m8-6v6m8-6v6" stroke="#afe3ed" stroke-width="4"/>
+            <circle cx="252" cy="131" r="4" fill="#7cf9ca" class="blink"/>
+            <circle cx="117" cy="133" r="41" fill="#0e2935"/>
+            <circle cx="117" cy="128" r="39" fill="#dfae75" stroke="#ffdaa6" stroke-width="4"/>
+            <path d="M98 102v48h9v-43h10v45h10v-45h10v45" fill="none" stroke="#873f27" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="84" cy="161" r="4" fill="#d2edf2"/><circle cx="150" cy="161" r="4" fill="#d2edf2"/>
+          </svg>
+        </div>
+        <dl class="facts">
+          <div><dt>Текущее значение A0</dt><dd id="lightRaw">—</dd></div>
+          <div><dt>Порог света</dt><dd id="lightLimit">—</dd></div>
+          <div><dt>Темно / светло</dt><dd id="lightScale">—</dd></div>
+          <div><dt>Обновлено</dt><dd id="gpioAt">—</dd></div>
+        </dl>
+      </div>
+      <section class="panel archive">
+        <div class="panel-head"><div><h2>История освещённости</h2><p id="modulePeriod">Последний час по минутам, архив с шагом 15 минут.</p></div>
+          <div class="segments" role="group" aria-label="Интервал показаний модулей">
+            <button type="button" data-module-range="3600" aria-pressed="false">Час</button>
+            <button type="button" data-module-range="86400" aria-pressed="true">Сутки</button>
+            <button type="button" data-module-range="604800" aria-pressed="false">7 дней</button>
+          </div>
+        </div>
+        <div class="light-history">
+          <article class="trend" data-trend="sun">
+            <header><h3>Освещённость · A0</h3><span data-last>—</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Освещённость · A0, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+        </div>
+      </section>
+      <button type="button" class="text-button settings-link" data-config="light">Настроить свет и калибровку →</button>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Цифровые контакты</h2><p>Только чтение · состояние обновляется каждые 3 секунды. На свободном входе уровень сигнала может меняться.</p></div><span class="badge" id="pinCount">—</span></div>
+        <div class="pin-grid" id="gpioPins"></div>
+        <div class="pin-locked" id="gpioReserved"></div>
+      </section>
     </section>
 
     <section class="tab" id="crypto">
-      <div class="page-head"><div><p class="eyebrow">BINANCE MARKET DESK</p><h1>Крипто и мировые рынки</h1><p>Популярные монеты, Gram, Nasdaq‑100 proxy, нефть, газ и металлы. Обновление запускается только вручную.</p></div><button class="primary" id="refreshMarkets">🔄 Обновить котировки</button></div>
-      <div class="market-status panel compact"><div><span class="badge" id="marketStatus">⏸ не обновлено</span><b id="marketProgress">0 / 14</b></div><p id="marketStatusText">Нажмите кнопку — ESP8266 выполнит 1 Spot и 7 Futures-запросов.</p></div>
-      <div class="market-summary">
-        <article><small>✅ УСПЕШНО</small><strong id="marketSucceeded">0</strong></article>
-        <article><small>⚠️ ОШИБКИ</small><strong id="marketFailed">0</strong></article>
-        <article><small>🕒 ОБНОВЛЕНО</small><strong id="marketLastUpdate">никогда</strong></article>
-        <article><small>🌐 ИСТОЧНИК</small><strong>Binance</strong></article>
+      <div class="page-head"><div><h1>Котировки</h1><p>Binance · обновление по кнопке</p></div><button class="primary" id="refreshMarkets" disabled><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg>Обновить котировки</button></div>
+      <div class="instrument crypto-instrument">
+        <div class="instrument-row">
+          <div class="instrument-copy"><div class="instrument-label">Получено ответов</div><div class="instrument-value"><span id="marketProgress">—</span></div><div class="instrument-detail"><span id="marketStatusText">Ожидаем данные</span></div><div class="meter"><i id="marketMeter"></i></div></div>
+          <svg class="scene" viewBox="0 0 370 196" aria-hidden="true">
+            <ellipse cx="184" cy="177" rx="159" ry="12" fill="#030f1e" opacity=".52"/>
+            <path d="M55 170h251" stroke="#416783" stroke-width="4"/>
+<rect x="69" y="28" width="181" height="127" rx="16" stroke="url(#steel)" stroke-width="4" fill="#122843"/>
+<path d="M72 55h175" stroke="#40637b"/><g fill="#77bada"><circle cx="87" cy="43" r="3"/><circle cx="98" cy="43" r="3"/><circle cx="109" cy="43" r="3"/></g>
+<g stroke-width="6" stroke-linecap="round"><path stroke="#488099" d="M92 76h47m-47 21h34m-34 21h46m-46 20h36"/><path stroke="#62e6c6" d="M165 76h59m-59 42h46"/><path stroke="#ffba7d" d="M165 97h36m-36 41h59"/></g>
+<path d="M252 62h30l-9-9m32 32h-35l10 10" fill="none" stroke="#64edce" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" class="float-slow"/>
+<g transform="translate(273 158) scale(1 .34)"><use href="#goldcoin"/><use href="#goldcoin" y="-25"/><use href="#goldcoin" y="-50"/><use href="#goldcoin" y="-75"/></g>
+<g transform="translate(230 137) rotate(-13)"><use href="#goldcoin" class="float-slow"/></g>
+<g transform="translate(67 153) scale(.6)"><use href="#goldcoin"/></g>
+          </svg>
+        </div>
+        <dl class="facts"><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pulse"/></svg>Состояние</dt><dd id="marketStatus">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crypto"/></svg>Успешно</dt><dd id="marketSucceeded">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg>Ошибки</dt><dd id="marketFailed">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Последнее обновление</dt><dd id="marketLastUpdate">—</dd></div></dl>
       </div>
-      <div class="market-filters" aria-label="Фильтр рынков"><button class="secondary active" data-market-filter="all">Все</button><button class="secondary" data-market-filter="crypto">🪙 Крипто</button><button class="secondary" data-market-filter="index">📈 Индексы</button><button class="secondary" data-market-filter="energy">🛢️ Энергия</button><button class="secondary" data-market-filter="metal">⚙️ Металлы</button></div>
-      <div class="alert-strip warning">HTTPS используется без проверки цепочки сертификата. Котировки информационные и не предназначены для торговых решений.</div>
+      <form class="ticker-entry" id="tickerForm">
+        <label for="tickerSymbol">Добавить криптовалюту</label>
+        <div><input id="tickerSymbol" name="ticker" type="text" maxlength="24" placeholder="Например, SOL или NEAR/USDT" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button type="submit" class="primary" id="addTicker">Добавить</button></div>
+        <small id="tickerHint" role="status">Спотовые пары Binance с USDT. Список сохраняется в этом браузере.</small>
+      </form>
+      <div class="market-filters" role="group" aria-label="Фильтр рынков"><button class="secondary active" data-market-filter="all" aria-pressed="true">Все</button><button class="secondary" data-market-filter="crypto" aria-pressed="false">Крипто</button><button class="secondary" data-market-filter="index" aria-pressed="false">Индексы</button><button class="secondary" data-market-filter="energy" aria-pressed="false">Энергия</button><button class="secondary" data-market-filter="metal" aria-pressed="false">Металлы</button></div>
+      <p class="form-note market-note" id="marketNote" role="status">Котировки для справки · прямое подключение к Binance по HTTPS.</p>
       <div class="crypto-grid" id="cryptoGrid"><div class="empty">Нажмите «Обновить котировки»</div></div>
     </section>
 
     <section class="tab" id="wifi">
-      <div class="page-head"><div><p class="eyebrow">2,4 GHz RADIO</p><h1>Wi‑Fi</h1><p>Поиск сетей, ручное подключение к скрытому SSID и безопасная смена точки доступа.</p></div><div class="wifi-head-actions"><span class="badge" id="wifiBadge">—</span><button class="secondary" id="scanWifi">Обновить эфир</button></div></div>
-      <div class="wifi-band-warning"><strong>ESP8266 работает только в диапазоне 2,4 ГГц.</strong><span>Сеть 5 ГГц устройство не увидит и подключиться к ней не сможет. Для двухдиапазонного роутера включите отдельный SSID 2,4 ГГц.</span></div>
+      <div class="page-head"><div><h1>Wi-Fi</h1><p>Радиомодуль ESP8266 · только сети 2,4 ГГц</p></div><div class="wifi-head-actions"><span class="badge" id="wifiBadge">—</span><button class="secondary" id="scanWifi"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wifi"/></svg>Обновить эфир</button></div></div>
+      <div class="instrument wifi-instrument">
+        <div class="instrument-row">
+          <div class="instrument-copy"><div class="instrument-label">Уровень сигнала</div><div class="instrument-value"><span id="radioDb">—</span><small> дБм</small></div><div class="instrument-detail"><span id="radioName">Ожидаем соединение</span></div><div class="meter"><i id="radioMeter"></i></div></div>
+          <svg class="scene" viewBox="0 0 370 196" aria-hidden="true">
+            <ellipse cx="184" cy="177" rx="159" ry="12" fill="#030f1e" opacity=".52"/>
+            <g stroke-linecap="round"><path d="M83 112 62 35m225 77 19-77M118 110l-6-58m138 58 7-58" stroke="#92b6d2" stroke-width="9"/><path d="M83 112 65 46m222 66 16-66M118 110l-4-46m136 46 5-46" stroke="#305675" stroke-width="8"/></g>
+<path d="M36 135 81 99h213l47 36-12 30H49Z" fill="url(#metal)" stroke="#7ea7bd" stroke-width="2"/>
+<path d="m36 135 305 0-12 30H49Z" fill="#152e48"/>
+<g stroke="#7399ad" stroke-width="3"><path d="m87 111-12 11m21-11-12 11m21-11-12 11m21-11-12 11m177-11 12 11m-21-11 12 11m-21-11 12 11m-21-11 12 11"/></g>
+<path d="M73 166h24m185 0h24" stroke="#0a1a2c" stroke-width="8"/>
+<g stroke="#58f1ca" stroke-width="4" stroke-linecap="round"><path d="M118 149h9m13 0h9m13 0h9"/><path class="blink" d="M184 149h9m13 0h9m13 0h9m13 0h9"/></g><use href="#dish-wave" transform="translate(187 90) scale(1.34)"/>
+          </svg>
+        </div>
+        <dl class="facts"><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wifi"/></svg>Оценка сигнала</dt><dd id="radioScore">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pulse"/></svg>Канал</dt><dd id="radioChannel">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Без разрыва</dt><dd id="radioTime">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg>Обрывы с запуска</dt><dd id="radioDrops">—</dd></div></dl>
+      </div>
+      <div class="panel compact wifi-trend"><div class="panel-head"><h2>Последний час</h2><button class="text-button" data-go="diagnostics">Диагностика →</button></div>
+          <article class="trend" data-trend="rssi">
+            <header><h3>Сила сигнала</h3><span data-last>— дБм</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Сила сигнала, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+      </div>
       <div class="wifi-console">
         <div class="panel wifi-current"><div class="wifi-signal-orbit"><i id="wifiSignalRing"></i><strong id="wifiQualityValue">—</strong><small>качество</small></div><div><h2>Текущее соединение</h2><dl class="detail-list"><div><dt>SSID</dt><dd id="wifiSsidCurrent">—</dd></div><div><dt>IP</dt><dd id="wifiIp">—</dd></div><div><dt>Маска</dt><dd id="wifiSubnet">—</dd></div><div><dt>Шлюз</dt><dd id="wifiGateway">—</dd></div><div><dt>DNS</dt><dd id="wifiDns">—</dd></div><div><dt>MAC</dt><dd id="wifiMac">—</dd></div><div><dt>RSSI</dt><dd id="wifiRssi">—</dd></div><div><dt>Канал</dt><dd id="wifiChannel">—</dd></div></dl></div></div>
         <div class="panel wifi-air"><div class="panel-head"><div><h2>Доступные сети</h2><p id="wifiScanMeta">Нажмите «Обновить эфир»</p></div><span class="badge">каналы 1–13</span></div><div class="wifi-network-list" id="wifiNetworkList"><div class="empty">Сканирование ещё не запускалось</div></div></div>
       </div>
-      <form class="panel wifi-connect-form" id="wifiForm">
-        <div><h2>Подключение к сети</h2><p>Выберите сеть выше или введите скрытый SSID вручную.</p></div>
-        <input name="username" value="wifi" autocomplete="username" hidden>
-        <label>SSID<input name="wifiSsid" maxlength="32" autocomplete="off" required placeholder="Имя сети 2,4 ГГц"></label>
-        <label>Пароль<input name="wifiPassword" type="password" maxlength="64" autocomplete="new-password" placeholder="Пусто только для открытой сети"></label>
-        <label class="switch-line"><span><b>Скрытая сеть</b><small>SSID не передаётся в эфире</small></span><input name="wifiHidden" type="checkbox"></label>
-        <button class="primary" type="submit">Сохранить и перезагрузить</button>
-        <p class="form-note">После ответа устройство перезагрузится. При ошибке подключения запустится recovery AP.</p>
-      </form>
+      <button type="button" class="text-button settings-link" data-config="network">Настроить подключение к Wi-Fi →</button>
     </section>
 
     <section class="tab" id="settings">
-      <div class="page-head"><div><p class="eyebrow">PERSISTENT CONFIG</p><h1>Настройки</h1><p>Параметры сохраняются в EEPROM с проверкой целостности.</p></div></div>
+      <div class="page-head"><div><h1>Настройки</h1><p>Параметры устройства и резервная копия</p></div></div>
+      <div class="instrument settings-instrument">
+        <div class="instrument-row">
+          <div class="instrument-copy"><div class="instrument-label">Имя устройства</div><div class="instrument-value"><span id="settingsName">—</span></div><div class="instrument-detail"><span id="settingsSummary">Чтение из EEPROM</span></div><button class="scene-link" id="discardSettings" disabled>Все изменения сохранены</button></div>
+          <svg class="scene" viewBox="0 0 370 196" aria-hidden="true">
+            <ellipse cx="184" cy="177" rx="159" ry="12" fill="#030f1e" opacity=".52"/>
+            <path d="m79 162 215 0 15-12V38L295 52Z" fill="#10293e" stroke="#56849d"/>
+<rect x="70" y="27" width="226" height="137" rx="14" fill="url(#metal)" stroke="url(#steel)" stroke-width="3"/>
+<path d="M142 39v111" stroke="#89a8bd" opacity=".5"/>
+<g fill="#0c253b" stroke="#7894aa" stroke-width="1.5"><rect x="92" y="55" width="23" height="32" rx="5"/><rect x="92" y="97" width="23" height="32" rx="5"/></g>
+<rect x="96" y="59" width="15" height="12" rx="3" fill="#76f4cf"/><rect x="96" y="113" width="15" height="12" rx="3" fill="#ffba78"/>
+<path d="M163 60h105m-105 36h105m-105 36h105" stroke="#102a45" stroke-width="9" stroke-linecap="round"/>
+<g fill="#70e6ca" stroke="#173751" stroke-width="2"><circle class="knob k1" cx="186" cy="60" r="11"/><circle class="knob k2" cx="236" cy="96" r="11"/><circle class="knob k3" cx="205" cy="132" r="11"/></g>
+<circle cx="251" cy="42" r="3" fill="#65eacb" class="blink"/><circle cx="261" cy="42" r="3" fill="#ffbc81"/>
+          </svg>
+        </div>
+        <dl class="facts"><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Часовой пояс</dt><dd id="settingsTime">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sensors"/></svg>Чтение датчика</dt><dd id="settingsStep">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pulse"/></svg>Температура до</dt><dd id="settingsTemp">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-drop"/></svg>Влажность до</dt><dd id="settingsHumidity">—</dd></div></dl>
+      </div>
+      <div class="segments tab-strip" data-switch="config" role="tablist" aria-label="Группы настроек"><button type="button" role="tab" id="config-station-tab" aria-controls="config-station" aria-selected="true" tabindex="0">Устройство</button><button type="button" role="tab" id="config-light-tab" aria-controls="config-light" aria-selected="false" tabindex="-1">Свет и тема</button><button type="button" role="tab" id="config-network-tab" aria-controls="config-network" aria-selected="false" tabindex="-1">Wi-Fi и ПК</button><button type="button" role="tab" id="config-update-tab" aria-controls="config-update" aria-selected="false" tabindex="-1">Защита OTA</button><button type="button" role="tab" id="config-save-tab" aria-controls="config-save" aria-selected="false" tabindex="-1">Копия</button></div>
+      <div role="tabpanel" class="station-config" id="config-station" aria-labelledby="config-station-tab">
       <form class="panel form-grid" id="settingsForm">
         <label>Имя устройства<input name="hostname" maxlength="24"></label>
         <label>Чтение DHT11, секунд<input name="sensorInterval" type="number" min="5" max="3600"></label>
         <label>Порог температуры, °C<input name="alertTemperatureHigh" type="number" min="-20" max="80" step="0.5"></label>
         <label>Порог влажности, %<input name="alertHumidityHigh" type="number" min="0" max="100" step="1"></label>
         <label>Смещение UTC, часов<input name="utcOffset" type="number" min="-12" max="14" step="1"></label>
-        <label class="switch-line"><span><b>Тёмная тема по умолчанию</b><small>Локальное переключение остаётся доступным</small></span><input name="darkTheme" type="checkbox"></label>
+        <label class="switch-line"><span><b>Тёмная тема без A0</b><small>Резервная палитра автоматического режима</small></span><input name="darkTheme" type="checkbox"></label>
         <div class="form-actions"><button class="primary" type="submit">Сохранить настройки</button><button class="secondary" type="button" id="restartDevice">Перезагрузить ESP</button></div>
       </form>
-      <div class="panel compact"><div class="panel-head"><div><h2>Резервная копия настроек</h2><p>Пароли Wi‑Fi и OTA не попадают в экспорт.</p></div></div><div class="button-row"><button class="secondary" id="backupSettings">Скачать JSON</button><label class="button secondary file-button">Восстановить JSON<input type="file" id="restoreSettings" accept="application/json"></label></div></div>
+      </div>
+      <div role="tabpanel" class="" id="config-light" aria-labelledby="config-light-tab" hidden>
+      <form class="panel form-stack" id="lightSetup">
+        <div class="panel-head"><div><h2>Свет и порог переключения</h2><p id="a0Preview">Ожидание данных A0</p></div><span class="badge" id="lightMode">Ожидание</span></div>
+        <div class="light-bounds">
+          <label class="switch-line"><span><b>Датчик света · A0</b><small>Показывать относительную освещённость</small></span><input type="checkbox" name="enabled" disabled></label>
+          <label>Порог «Светло», %<input name="threshold" type="number" min="1" max="99" step="1" required disabled></label>
+        </div>
+        <p class="form-note">Переключение при отклонении на 3 процентных пункта от порога в течение секунды. Так тема не мигает на границе.</p>
+        <h3>Калибровка света</h3>
+        <div class="light-bounds">
+          <div><label>В темноте<input name="dark" type="number" min="0" max="1023" step="1" required disabled></label><button type="button" class="secondary" data-record="dark" disabled>Запомнить A0</button></div>
+          <div><label>При ярком свете<input name="bright" type="number" min="0" max="1023" step="1" required disabled></label><button type="button" class="secondary" data-record="bright" disabled>Запомнить A0</button></div>
+        </div>
+        <p class="form-note">Начальные значения A0 — 1000 в темноте и 327 при ярком свете. Для своей комнаты запомните оба показания и сохраните настройки.</p>
+        <div class="form-actions"><button type="submit" class="primary" id="lightSave" disabled>Сохранить на ESP</button><button type="button" class="secondary" id="lightUndo" disabled>Отменить</button><button type="button" class="text-button" id="lightDefault">Вернуть 1000 и 327</button></div>
+      </form>
+      <div class="panel form-stack climate-prefs">
+        <div class="panel-head"><div><h2>Оформление и погода</h2><p>Настройки этого браузера</p></div></div>
+        <div class="light-bounds">
+          <label>Тема<select id="themeMode"><option value="auto">Авто по свету A0</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+          <label class="switch-line"><span><b>Погода в Тольятти</b><small>Данные Open-Meteo каждые 15 минут</small></span><input id="weatherEnabled" type="checkbox" checked></label>
+        </div>
+        <p class="form-note">В режиме «Авто» свет меняет небо, температура задаёт оттенок, влажность управляет дымкой. Без сигнала A0 действует тема устройства.</p>
+      </div>
+      </div>
+      <div role="tabpanel" class="" id="config-network" aria-labelledby="config-network-tab" hidden>
+      <form class="panel form-stack" id="pcConfig">
+        <h2>Мой ПК</h2>
+        <label>Локальный IPv4 компьютера<input id="pcHost" name="pcHost" type="text" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="Адрес из домашней сети"></label>
+        <p class="form-note">ESP проверяет один компьютер каждые 15 секунд. Чтобы остановить опрос, очистите поле и сохраните. История остаётся общей при смене адреса.</p>
+        <button class="secondary" type="submit">Сохранить адрес ПК</button>
+      </form>
+      <form class="panel wifi-connect-form" id="wifiForm">
+        <div><h2>Подключение к сети</h2><p>Выберите сеть в разделе Wi-Fi или введите SSID вручную.</p></div>
+        <input name="username" value="wifi" autocomplete="username" hidden>
+        <label>SSID<input name="wifiSsid" maxlength="32" autocomplete="off" required placeholder="Имя сети 2,4 ГГц"></label>
+        <label>Пароль<input name="wifiPassword" type="password" maxlength="64" autocomplete="new-password" placeholder="Пусто только для открытой сети"></label>
+        <label class="switch-line"><span><b>Скрытая сеть</b><small>SSID не передаётся в эфире</small></span><input name="wifiHidden" type="checkbox"></label>
+        <button class="primary" type="submit">Сохранить и перезагрузить</button>
+        <p class="form-note">После ответа устройство перезагрузится. При ошибке подключения ESP создаст точку восстановления.</p>
+      </form>
+      </div>
+      <div role="tabpanel" class="" id="config-update" aria-labelledby="config-update-tab" hidden>
+        <form class="panel form-stack" id="otaSecurityForm"><h2>Защита OTA</h2><input name="username" value="admin" autocomplete="username" hidden><label class="switch-line"><span><b>Разрешить OTA</b><small>Требуется пароль не короче 8 символов</small></span><input name="otaEnabled" type="checkbox"></label><label>Новый пароль OTA<input name="otaPassword" type="password" minlength="8" maxlength="32" autocomplete="new-password"></label><button class="primary" type="submit">Сохранить защиту</button></form>
+      </div>
+      <div role="tabpanel" class="" id="config-save" aria-labelledby="config-save-tab" hidden>
+      <div class="panel compact"><div class="panel-head"><div><h2>Резервная копия настроек</h2><p>Параметры хранятся в EEPROM. JSON содержит настройки без паролей. История датчика, ПК и диагностики остаётся в LittleFS.</p></div></div><div class="button-row"><button class="secondary" id="backupSettings">Скачать JSON</button><label class="button secondary file-button">Восстановить JSON<input type="file" id="restoreSettings" accept="application/json"></label></div></div>
+      </div>
     </section>
 
     <section class="tab" id="ota">
-      <div class="page-head"><div><p class="eyebrow">OVER THE AIR</p><h1>OTA-обновление</h1><p>Загрузка прошивки или образа LittleFS через браузер.</p></div><span class="badge" id="otaBadge">выключено</span></div>
-      <div class="alert-strip warning">Не отключайте питание во время обновления. USB остаётся аварийным способом восстановления.</div>
-      <div class="two-column">
-        <form class="panel form-stack" id="otaSecurityForm"><h2>Защита OTA</h2><input name="username" value="admin" autocomplete="username" hidden><label class="switch-line"><span><b>Разрешить OTA</b><small>Требуется пароль не короче 8 символов</small></span><input name="otaEnabled" type="checkbox"></label><label>Новый пароль OTA<input name="otaPassword" type="password" minlength="8" maxlength="32" autocomplete="new-password"></label><button class="primary" type="submit">Сохранить защиту</button></form>
-        <form class="panel form-stack" id="otaUploadForm"><h2>Загрузить образ</h2><input name="username" value="admin" autocomplete="username" hidden><label>Тип образа<select name="target"><option value="firmware">Прошивка firmware.bin</option><option value="filesystem">Веб-интерфейс littlefs.bin</option></select></label><label>Файл .bin<input name="file" type="file" accept=".bin,application/octet-stream" required></label><label>Пароль OTA<input name="password" type="password" autocomplete="current-password" required></label><div class="progress"><i id="otaProgress"></i></div><p id="otaProgressText" class="form-note">Ожидание файла</p><button class="primary" type="submit">Начать обновление</button></form>
+      <div class="page-head"><div><h1>Обновление по Wi-Fi</h1><p>Панель встроена в firmware.bin. Обновление сохраняет историю.</p></div><span class="badge" id="otaBadge">Ожидание</span></div>
+      <div class="instrument ota-instrument">
+        <div class="instrument-row">
+          <div class="instrument-copy"><div class="instrument-label">Установленная версия</div><div class="instrument-value"><span id="otaVersion">—</span></div><div class="instrument-detail"><span id="otaDescription">Проверяем состояние OTA</span></div><div class="meter"><i id="otaUsage"></i></div></div>
+          <svg class="scene" viewBox="0 0 370 196" aria-hidden="true">
+            <ellipse cx="184" cy="177" rx="159" ry="12" fill="#030f1e" opacity=".52"/>
+            <path d="m52 60 163-37 104 50v71l-164 38L52 132Z" fill="#0a3446" stroke="#54899b" stroke-width="2"/>
+<path d="m52 60 163-37 104 50-164 39Z" fill="url(#board)"/><path d="M52 60v72l103 50v-70z" fill="#134659"/>
+<path d="M170 125 298 94m-128 45 128-31m-128 45 128-31" stroke="#83b3aa" stroke-width="3" stroke-dasharray="3 7"/>
+<path d="m66 84 70 33m-70-19 70 33m-70-19 70 33" stroke="#c4a26c" stroke-width="7" stroke-dasharray="5 6"/>
+<path d="M90 64 211 36l63 32-121 28Z" fill="#0b2338" stroke="#80cfcb" stroke-width="2"/>
+<g class="up-arrow"><path d="M185 78V13m-26 24 26-24 26 24" fill="none" stroke="#72f5ce" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<circle cx="287" cy="140" r="6" fill="#69efcb" class="blink"/>
+          </svg>
+        </div>
+        <dl class="facts"><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>Защита</dt><dd id="otaLock">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-memory"/></svg>Размер прошивки</dt><dd id="otaSize">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Для OTA</dt><dd id="otaFree">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-docs"/></svg>История</dt><dd id="otaStorage">—</dd></div></dl>
       </div>
+      <div class="alert-strip warning">Во время записи не отключайте питание. Для обычного обновления используйте firmware.bin.</div>
+      <button type="button" class="text-button settings-link" data-config="update">Настроить защиту OTA →</button>
+        <form class="panel form-stack" id="otaUploadForm"><h2>Загрузить образ</h2><input name="username" value="admin" autocomplete="username" hidden><label>Тип образа<select name="target"><option value="firmware">Прошивка firmware.bin</option><option value="filesystem">Заменить LittleFS и стереть историю</option></select></label><label>Файл .bin<input name="file" type="file" accept=".bin,application/octet-stream" required></label><label>Пароль OTA<input name="password" type="password" autocomplete="current-password" required></label><div class="file-note" id="otaFileNote" role="status">Выберите образ для проверки размера и типа.</div><div class="progress"><i id="otaProgress"></i></div><p id="otaProgressText" class="form-note">Ожидание файла</p><button class="primary" type="submit">Начать обновление</button></form>
     </section>
 
     <section class="tab" id="diagnostics">
-      <div class="page-head"><div><p class="eyebrow">SYSTEM HEALTH</p><h1>Диагностика</h1><p>Фактическая память, файловая система, сбросы и журнал.</p></div><button class="secondary" id="refreshDiagnostics">Обновить</button></div>
-      <div class="diagnostic-grid">
-        <article><small>🕒 ВРЕМЯ УСТРОЙСТВА</small><strong id="diagTime">—</strong></article><article><small>СИНХРОНИЗАЦИЯ</small><strong id="diagTimeState">—</strong></article>
-        <article><small>🧠 FREE HEAP</small><strong id="diagHeap">—</strong></article><article><small>MAX BLOCK</small><strong id="diagBlock">—</strong></article><article><small>FRAGMENTATION</small><strong id="diagFrag">—</strong></article><article><small>💾 LITTLEFS</small><strong id="diagFs">—</strong></article>
-        <article><small>⚡ CPU</small><strong id="diagCpu">—</strong></article><article><small>📦 SKETCH</small><strong id="diagSketch">—</strong></article><article><small>SDK</small><strong id="diagSdk">—</strong></article><article><small>FLASH SPEED</small><strong id="diagFlashSpeed">—</strong></article>
+      <div class="page-head"><div><h1>Диагностика</h1><p>Состояние платы и история за неделю. Время указано по часам ESP.</p></div><button class="secondary" id="refreshDiagnostics"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg>Обновить</button></div>
+      <div class="instrument diagnostics-instrument">
+        <div class="instrument-row">
+          <div class="instrument-copy"><div class="instrument-label">Время работы с запуска</div><div class="instrument-value"><span id="diagUptime">—</span></div><div class="instrument-detail"><span id="diagBoot">Определяем время включения</span></div><div class="inline-pair"><span id="diagTime">—</span><span id="diagTimeState">—</span></div></div>
+          <svg class="scene" viewBox="0 0 370 196" aria-hidden="true">
+            <ellipse cx="184" cy="177" rx="159" ry="12" fill="#030f1e" opacity=".52"/>
+            <rect x="51" y="44" width="258" height="124" rx="16" fill="url(#metal)" stroke="url(#steel)" stroke-width="3"/>
+<path d="M75 166v10h31v-10m148 0v10h31v-10" fill="#15273e"/>
+<rect x="66" y="57" width="163" height="96" rx="8" fill="#082c3e" stroke="#557b93" stroke-width="3"/>
+<path d="M70 60h155v90H70Z" fill="url(#grid)"/><path class="sweep" d="M76 65v80" stroke="#90ffe4" stroke-width="3"/>
+<text id="scopeScreen" x="146" y="110" text-anchor="middle" fill="#85f7d8" font-size="21" font-family="Consolas,monospace">—</text>
+<g fill="#162f47" stroke="#91b7c9" stroke-width="2"><circle cx="266" cy="90" r="20"/><circle cx="253" cy="137" r="8"/><circle cx="279" cy="137" r="8"/></g>
+<path id="scopeNeedle" d="M266 90v-15" stroke="#ffbd7c" stroke-width="4" stroke-linecap="round"/>
+<circle cx="251" cy="58" r="3" fill="#57e5cb" class="blink"/><circle cx="263" cy="58" r="3" fill="#ffbf86"/>
+<path fill="none" stroke="#84a6bd" stroke-width="6" d="M116 44V30q0-9 10-9h102q11 0 11 9v14"/>
+          </svg>
+        </div>
+        <dl class="facts"><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-memory"/></svg>Свободная память</dt><dd id="diagHeap">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-perf"/></svg>Свободный стек</dt><dd id="diagStack">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wifi"/></svg>Потери Wi‑Fi</dt><dd id="diagDrops">—</dd></div><div><dt><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sensors"/></svg>Ошибки DHT11</dt><dd id="diagErrors">—</dd></div></dl>
       </div>
-      <div class="panel"><h2>🧬 Система</h2><dl class="detail-list"><div><dt>Chip ID</dt><dd id="diagChip">—</dd></div><div><dt>Flash</dt><dd id="diagFlash">—</dd></div><div><dt>Core</dt><dd id="diagCore">—</dd></div><div><dt>Версия VRG</dt><dd id="diagVersion">—</dd></div><div><dt>Причина перезапуска</dt><dd id="diagReset">—</dd></div></dl></div>
-      <div class="panel"><div class="panel-head"><h2>Журнал событий</h2><span id="logCount">0 событий</span></div><div id="eventLog" class="event-list"><div class="empty">Журнал пуст</div></div></div>
+      <section class="panel archive">
+        <div class="panel-head"><div><h2>История показателей</h2><p id="diagPeriod">Последний час по минутам, архив с шагом 15 минут.</p></div>
+          <div class="segments" role="group" aria-label="Период диагностики">
+            <button type="button" data-diag-range="3600" aria-pressed="false">Час</button>
+            <button type="button" data-diag-range="86400" aria-pressed="true">Сутки</button>
+            <button type="button" data-diag-range="604800" aria-pressed="false">7 дней</button>
+          </div>
+        </div>
+        <div class="segments tab-strip" data-switch="history" role="tablist" aria-label="Группы показателей"><button type="button" role="tab" id="history-climate-tab" aria-controls="history-climate" aria-selected="true" tabindex="0">Климат</button><button type="button" role="tab" id="history-ram-tab" aria-controls="history-ram" aria-selected="false" tabindex="-1">Память</button><button type="button" role="tab" id="history-signal-tab" aria-controls="history-signal" aria-selected="false" tabindex="-1">Связь и ошибки</button></div>
+        <div role="tabpanel" class="trend-grid" id="history-climate" aria-labelledby="history-climate-tab">
+          <article class="trend" data-trend="sun">
+            <header><h3>Свет на A0</h3><span data-last>—</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Свет на A0, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+          <article class="trend" data-trend="temp">
+            <header><h3>Температура</h3><span data-last>—</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Температура, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+          <article class="trend" data-trend="humid">
+            <header><h3>Влажность</h3><span data-last>—</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Влажность, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+          <p class="form-note" id="climateNote"></p>
+      </div>
+        <div role="tabpanel" class="trend-grid" id="history-ram" aria-labelledby="history-ram-tab" hidden>
+          <article class="trend" data-trend="heap">
+            <header><h3>Свободная память</h3><span data-last>— КБ</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Свободная память, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+          <article class="trend" data-trend="block">
+            <header><h3>Крупнейший блок</h3><span data-last>— КБ</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Крупнейший блок, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+          <article class="trend" data-trend="frag">
+            <header><h3>Фрагментация</h3><span data-last>— %</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Фрагментация, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+          <article class="trend" data-trend="stack">
+            <header><h3>Запас стека</h3><span data-last>— Б</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Запас стека, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+      </div>
+        <div role="tabpanel" class="trend-grid" id="history-signal" aria-labelledby="history-signal-tab" hidden>
+          <article class="trend" data-trend="rssi">
+            <header><h3>Сигнал Wi-Fi</h3><span data-last>— дБм</span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Сигнал Wi-Fi, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+          <article class="trend" data-trend="errors">
+            <header><h3>Ошибки датчика с запуска</h3><span data-last>— </span></header>
+            <div class="plot" tabindex="0" role="group" aria-label="Ошибки датчика с запуска, просмотр значений стрелками"><svg viewBox="0 0 500 116" preserveAspectRatio="none" aria-hidden="true"></svg><output hidden></output></div>
+            <div class="trend-foot"><span data-stats>Ждём первый замер</span><span data-time></span></div>
+          </article>
+      </div>
+        <div class="archive-footer"><small id="diagArchive">Ожидаем часы ESP</small><button class="secondary" id="diagDownload" disabled><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Весь архив CSV</button></div>
+      </section>
+      <div class="info-columns">
+        <section class="panel"><h2><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Время и соединение</h2>
+          <dl class="detail-list">
+            <div><dt>Первая синхронизация NTP</dt><dd id="diagSync">—</dd></div>
+            <div><dt>Текущее соединение</dt><dd id="diagWifiAge">—</dd></div>
+            <div><dt>Последний замер</dt><dd id="diagLastSample">—</dd></div>
+            <div><dt>Причина запуска</dt><dd id="diagReset">—</dd></div>
+            <div><dt>Локальное время браузера</dt><dd id="browserTime">—</dd></div>
+          </dl>
+        </section>
+        <section class="panel"><h2><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-memory"/></svg>Память и хранилище</h2>
+          <dl class="detail-list">
+            <div><dt>Крупнейший блок</dt><dd id="diagBlock">—</dd></div>
+            <div><dt>Фрагментация</dt><dd id="diagFrag">—</dd></div>
+            <div><dt>LittleFS · занято</dt><dd id="diagFs">—</dd></div>
+            <div><dt>Записей датчика</dt><dd id="diagCount">—</dd></div>
+            <div><dt>История ПК</dt><dd id="diagPc">—</dd></div>
+          </dl>
+          <div class="meter"><i id="diagUsed"></i></div>
+        </section>
+        <section class="panel"><h2><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pulse"/></svg>Контроллер</h2>
+          <dl class="detail-list">
+            <div><dt>Процессор</dt><dd id="diagCpu">—</dd></div>
+            <div><dt>Код чипа</dt><dd id="diagChip">—</dd></div>
+            <div><dt>Flash</dt><dd id="diagFlash">—</dd></div>
+            <div><dt>Частота Flash</dt><dd id="diagFlashSpeed">—</dd></div>
+            <div><dt>Прошивка и запас</dt><dd id="diagSketch">—</dd></div>
+            <div><dt>VRG</dt><dd id="diagVersion">—</dd></div>
+            <div><dt>Ядро</dt><dd id="diagCore">—</dd></div>
+            <div><dt>SDK</dt><dd id="diagSdk">—</dd></div>
+          </dl>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Обрывы Wi-Fi и ошибки датчика</h2><p>Интервалы между замерами, за которые выросли счётчики. После перезапуска отсчёт начинается заново.</p></div><span class="badge" id="incidentCount">—</span></div>
+        <div class="boot-list" id="incidentList"></div>
+      </section>
+      <section class="panel"><div class="panel-head"><div><h2>Запуски за период</h2><p>Время старта вычисляется по NTP и длительности работы. В журнал попадают запуски с сохранёнными замерами.</p></div><span class="badge" id="bootCount">—</span></div><div id="bootList" class="boot-list"></div></section>
+      <section class="panel"><div class="panel-head"><div><h2>Журнал замеров</h2><p>Время ESP · свет, температура, влажность и состояние станции</p></div><span class="badge" id="journalCount">—</span></div>
+        <div class="measure-scroll"><table class="stats-table"><thead><tr><th>Время</th><th>Свет</th><th>°C</th><th>Влажность</th><th>Wi-Fi</th><th>Свободно</th></tr></thead><tbody id="measurementLog"></tbody></table></div>
+        <button type="button" class="text-button hidden" id="moreMeasurements">Показать ещё</button>
+      </section>
+      <section class="panel"><div class="panel-head"><div><h2>События с запуска</h2><p id="logCount">—</p></div>
+        <select id="logFilter" aria-label="Фильтр журнала"><option value="">Все события</option><option value="important">Проблемы</option><option value="error">Ошибки</option></select>
+      </div><div id="eventLog" class="event-list"><div class="empty">Журнал загружается…</div></div></section>
     </section>
   </main>
 
-  <dialog id="serverDialog">
-    <form method="dialog" id="serverForm">
-      <div class="dialog-head"><h2>Добавить VPN-сервер</h2><button value="cancel" class="icon-button">×</button></div>
-      <label>Название<input name="name" maxlength="23" placeholder="WG-Moscow" required></label>
-      <label>IPv4<input name="host" inputmode="decimal" maxlength="15" placeholder="192.0.2.10" required></label>
-      <label>Протокол<select name="protocol"><option>WireGuard</option><option>AmneziaWG</option><option>IPSec</option><option>Other</option></select></label>
-      <div class="form-actions"><button value="cancel" class="secondary">Отмена</button><button value="default" class="primary" id="confirmServer">Добавить</button></div>
-    </form>
-  </dialog>
-
   <dialog id="cardDialog">
     <form method="dialog">
-      <div class="dialog-head"><h2>Карточки обзора</h2><button value="cancel" class="icon-button">×</button></div>
+      <div class="dialog-head"><h2>Карточки обзора</h2><button value="cancel" formnovalidate aria-label="Закрыть" class="icon-button">×</button></div>
       <div id="cardOptions" class="option-list"></div>
       <button value="default" class="primary full">Готово</button>
     </form>
   </dialog>
-  <div class="cat-companion hidden" id="catCompanion" aria-live="polite" aria-label="Кошка-помощник">
-    <button class="cat-figure" id="catFigure" type="button" aria-label="Поговорить с кошкой"><img src="/cat.gif?v=163" alt="Анимированная кошка" draggable="false"></button>
-    <div class="cat-speech" id="catSpeech" role="status"></div>
-    <div class="cat-shelf" aria-hidden="true"><i></i></div>
-  </div>
   <div class="toast-stack" id="toasts" aria-live="polite"></div>
-  <script src="/app.js?v=163"></script>
+  <script src="/app.js?v=1613"></script>
 </body>
 </html>

@@ -1,5 +1,9 @@
 #include "WifiManager.h"
+#if __has_include("LocalConfig.h")
 #include "LocalConfig.h"
+#else
+#include "LocalConfig.example.h"
+#endif
 
 #include <cstring>
 #include <time.h>
@@ -17,6 +21,7 @@ void WifiManager::begin(const DeviceSettings& settings) {
   return;
 #endif
   if (!connectStation(settings)) startAccessPoint(settings);
+  lastRetryMs_ = millis();
 }
 
 bool WifiManager::connectStation(const DeviceSettings& settings) {
@@ -37,6 +42,8 @@ bool WifiManager::connectStation(const DeviceSettings& settings) {
     return false;
   }
   apMode_ = false;
+  wasConnected_ = true;
+  connectedSince_ = uptimeSeconds();
   log_.add(LogLevel::Info, "Wi-Fi connected");
   configTime(settings.utcOffsetSeconds, 0, "pool.ntp.org", "time.google.com");
   return true;
@@ -63,6 +70,7 @@ void WifiManager::loop(const DeviceSettings& settings) {
   if (!timeSynchronized_ && time(nullptr) >= static_cast<time_t>(kMinimumValidEpoch)) {
     timeSynchronized_ = true;
     timeSynchronizedAtMs_ = millis();
+    firstSyncSeconds_ = uptimeSeconds();
     log_.add(LogLevel::Info, "Internet time synchronized");
   }
   if (apMode_) {
@@ -70,6 +78,17 @@ void WifiManager::loop(const DeviceSettings& settings) {
     if (forcedAccessPoint_) return;
   }
   if (WiFi.status() == WL_CONNECTED) {
+    if (!wasConnected_) {
+      wasConnected_ = true;
+      connectedSince_ = uptimeSeconds();
+      // The first station connection can happen after the recovery AP starts.
+      if (!timeSynchronized_) {
+        configTime(settings.utcOffsetSeconds, 0, "pool.ntp.org", "time.google.com");
+      }
+      if (disconnects_) log_.add(LogLevel::Info, "Wi-Fi restored");
+    }
+    // Give automatic reconnection time before creating the recovery network.
+    lastRetryMs_ = millis();
     if (apMode_) {
       dns_.stop();
       WiFi.softAPdisconnect(true);
@@ -78,9 +97,16 @@ void WifiManager::loop(const DeviceSettings& settings) {
     }
     return;
   }
+  if (wasConnected_) {
+    wasConnected_ = false;
+    if (disconnects_ < UINT16_MAX) ++disconnects_;
+    log_.add(LogLevel::Warning, "Wi-Fi disconnected");
+  }
   if (millis() - lastRetryMs_ < kWifiRetryIntervalMs) return;
   lastRetryMs_ = millis();
+  if (!apMode_) startAccessPoint(settings);
   if (settings.wifiSsid[0]) WiFi.begin(settings.wifiSsid, settings.wifiPassword);
+  else WiFi.begin();
 }
 
 bool WifiManager::accessPointMode() const { return apMode_; }

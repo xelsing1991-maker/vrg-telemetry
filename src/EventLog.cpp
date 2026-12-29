@@ -6,7 +6,7 @@ namespace app {
 
 void EventLog::add(LogLevel level, const char* message) {
   EventEntry& entry = entries_[next_];
-  entry.uptimeSeconds = millis() / 1000UL;
+  entry.uptimeSeconds = uptimeSeconds();
   entry.level = level;
   strncpy(entry.message, message ? message : "", sizeof(entry.message) - 1);
   entry.message[sizeof(entry.message) - 1] = '\0';

@@ -1,7 +1,6 @@
-param(
-    [string]$Address = 'http://192.168.1.101'
-)
+param([Parameter(Mandatory)][string]$Address)
 $ErrorActionPreference = 'Stop'
+$Address = $Address.TrimEnd('/')
 $System = Invoke-RestMethod -Uri "$Address/api/system" -TimeoutSec 10
 $Sensor = Invoke-RestMethod -Uri "$Address/api/sensor" -TimeoutSec 10
 [pscustomobject]@{
@@ -14,4 +13,3 @@ $Sensor = Invoke-RestMethod -Uri "$Address/api/sensor" -TimeoutSec 10
     Humidity = $Sensor.humidity
     SensorErrors = $Sensor.errors
 } | Format-List
-

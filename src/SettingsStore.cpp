@@ -1,11 +1,27 @@
 #include "SettingsStore.h"
+#if __has_include("LocalConfig.h")
 #include "LocalConfig.h"
+#else
+#include "LocalConfig.example.h"
+#endif
 
 #include <IPAddress.h>
 #include <cstring>
 
 namespace app {
+static_assert(sizeof(DeviceSettings) <= kEepromSize, "Settings exceed EEPROM capacity");
 namespace {
+
+uint32_t crc32(const uint8_t* bytes, size_t length) {
+  uint32_t crc = 0xFFFFFFFFUL;
+  for (size_t i = 0; i < length; ++i) {
+    crc ^= bytes[i];
+    for (uint8_t bit = 0; bit < 8; ++bit) {
+      crc = (crc >> 1) ^ (0xEDB88320UL & (0UL - (crc & 1UL)));
+    }
+  }
+  return ~crc;
+}
 
 void copyText(char* destination, size_t size, const char* source) {
   if (!size) return;
@@ -24,7 +40,25 @@ bool SettingsStore::begin() {
                      settings_.checksum == checksum(settings_);
   bool saveRequired = false;
   if (!valid) {
-    resetDefaults();
+    // Version 3 has the same prefix through pairs, followed by a variable-sized
+    // tail. Only import the shared fields if the entire saved block is intact.
+    bool migrated = false;
+    const size_t size = settings_.size;
+    if (settings_.magic == kSettingsMagic && settings_.version == 3 &&
+        size >= sizeof(DeviceSettings) && size <= kEepromSize) {
+      const auto* bytes = EEPROM.getConstDataPtr();
+      uint32_t saved;
+      memcpy(&saved, bytes + size - sizeof(saved), sizeof(saved));
+      migrated = saved == crc32(bytes, size - sizeof(saved));
+    }
+    if (migrated) {
+      settings_.reservedByte = 0;
+      settings_.reservedWord = 0;
+      memset(settings_.pcHost, 0, sizeof(settings_.pcHost));
+      settings_.checksum = 0;
+    } else {
+      resetDefaults();
+    }
     saveRequired = true;
   }
 
@@ -59,7 +93,6 @@ void SettingsStore::resetDefaults() {
   settings_.darkTheme = 1;
   settings_.otaEnabled = 0;
   settings_.cryptoEnabled = 1;
-  settings_.serverPingStepMs = kDefaultServerPingStepMs;
   copyText(settings_.hostname, sizeof(settings_.hostname), "vrg-esp8266");
   settings_.pairCount = 2;
   copyText(settings_.pairs[0].provider, sizeof(settings_.pairs[0].provider), "binance");
@@ -68,7 +101,6 @@ void SettingsStore::resetDefaults() {
   copyText(settings_.pairs[1].provider, sizeof(settings_.pairs[1].provider), "binance");
   copyText(settings_.pairs[1].symbol, sizeof(settings_.pairs[1].symbol), "ETHUSDT");
   copyText(settings_.pairs[1].quote, sizeof(settings_.pairs[1].quote), "USDT");
-  settings_.serverCount = 0;
 }
 
 bool SettingsStore::validate(DeviceSettings& value) const {
@@ -81,9 +113,14 @@ bool SettingsStore::validate(DeviceSettings& value) const {
   if (value.utcOffsetSeconds < -43200 || value.utcOffsetSeconds > 50400) return false;
   if (!value.hostname[0] || strlen(value.hostname) > 24) return false;
   if (value.pairCount > kMaxCryptoPairs) return false;
-  if (value.serverCount > kMaxServers) return false;
-  if (value.serverPingStepMs < kMinServerPingStepMs ||
-      value.serverPingStepMs > kMaxServerPingStepMs) return false;
+  value.pcHost[sizeof(value.pcHost) - 1] = '\0';
+  if (value.pcHost[0]) {
+    IPAddress ip;
+    if (!ip.fromString(value.pcHost) || ip.toString() != value.pcHost) return false;
+    const bool local = ip[0] == 10 || (ip[0] == 192 && ip[1] == 168) ||
+                       (ip[0] == 172 && ip[1] >= 16 && ip[1] <= 31);
+    if (!local) return false;
+  }
   value.magic = kSettingsMagic;
   value.version = kSettingsVersion;
   value.size = sizeof(DeviceSettings);
@@ -102,14 +139,6 @@ bool SettingsStore::validate(DeviceSettings& value) const {
   for (uint8_t pin = 0; pin < 17; ++pin) {
     if (value.gpioMode[pin] > 1 || value.gpioState[pin] > 1) return false;
   }
-  for (uint8_t i = 0; i < value.serverCount; ++i) {
-    value.servers[i].name[sizeof(value.servers[i].name) - 1] = '\0';
-    value.servers[i].host[sizeof(value.servers[i].host) - 1] = '\0';
-    value.servers[i].protocol[sizeof(value.servers[i].protocol) - 1] = '\0';
-    IPAddress address;
-    if (!value.servers[i].name[0] || !address.fromString(value.servers[i].host) ||
-        !value.servers[i].protocol[0]) return false;
-  }
   if (value.otaEnabled && strlen(value.otaPassword) < 8) return false;
   return true;
 }
@@ -121,17 +150,20 @@ bool SettingsStore::save() {
   return EEPROM.commit();
 }
 
-uint32_t SettingsStore::checksum(const DeviceSettings& value) const {
-  const uint8_t* bytes = reinterpret_cast<const uint8_t*>(&value);
-  const size_t length = offsetof(DeviceSettings, checksum);
-  uint32_t crc = 0xFFFFFFFFUL;
-  for (size_t i = 0; i < length; ++i) {
-    crc ^= bytes[i];
-    for (uint8_t bit = 0; bit < 8; ++bit) {
-      crc = (crc >> 1) ^ (0xEDB88320UL & (0UL - (crc & 1UL)));
-    }
+bool SettingsStore::save(DeviceSettings& candidate) {
+  if (!validate(candidate)) return false;
+  candidate.checksum = checksum(candidate);
+  EEPROM.put(0, candidate);
+  if (!EEPROM.commit()) {
+    EEPROM.put(0, settings_);
+    return false;
   }
-  return ~crc;
+  settings_ = candidate;
+  return true;
+}
+
+uint32_t SettingsStore::checksum(const DeviceSettings& value) const {
+  return crc32(reinterpret_cast<const uint8_t*>(&value), offsetof(DeviceSettings, checksum));
 }
 
 }  // namespace app

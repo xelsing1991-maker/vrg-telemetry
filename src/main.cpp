@@ -4,7 +4,7 @@
 #include "EventLog.h"
 #include "GpioManager.h"
 #include "SensorManager.h"
-#include "ServerMonitor.h"
+#include "PcMonitor.h"
 #include "SettingsStore.h"
 #include "WebApp.h"
 #include "WifiManager.h"
@@ -17,8 +17,8 @@ app::SensorManager sensors(eventLog);
 app::CryptoService crypto(eventLog);
 app::WifiManager wifi(eventLog);
 app::GpioManager gpio(eventLog);
-app::ServerMonitor serverMonitor(eventLog);
-app::WebApp web(settingsStore, sensors, crypto, eventLog, wifi, gpio, serverMonitor);
+app::PcMonitor pc(eventLog);
+app::WebApp web(settingsStore, sensors, crypto, eventLog, wifi, gpio, pc);
 
 bool temperatureAlertActive = false;
 bool humidityAlertActive = false;
@@ -63,7 +63,6 @@ void setup() {
   gpio.apply(settingsStore.get());
   sensors.begin();
   crypto.syncConfiguration(settingsStore.get());
-  serverMonitor.begin(settingsStore.get());
   wifi.begin(settingsStore.get());
   web.begin();
 
@@ -72,12 +71,16 @@ void setup() {
 }
 
 void loop() {
+  web.loop();
+  if (web.restarting()) {
+    delay(2);
+    return;
+  }
   const app::DeviceSettings& settings = settingsStore.get();
   wifi.loop(settings);
   sensors.loop(settings.sensorIntervalMs);
   crypto.loop(settings);
-  serverMonitor.loop(settings);
+  pc.loop(settings.pcHost);
   updateAlerts();
-  web.loop();
   delay(2);
 }

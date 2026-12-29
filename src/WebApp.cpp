@@ -1,4 +1,5 @@
 #include "WebApp.h"
+#include "DashboardAssets.h"
 
 #include <ArduinoJson.h>
 #include <ESP8266WiFi.h>
@@ -6,12 +7,28 @@
 #include <Updater.h>
 #include <flash_hal.h>
 #include <cmath>
+#include <memory>
+#include <new>
 #include <time.h>
 
 namespace app {
 namespace {
 
 const uint8_t kVisiblePins[] = {16, 5, 4, 0, 2, 14, 12, 13, 15, 3, 1};
+
+void addModules(JsonDocument& doc, const GpioManager& gpio) {
+  const auto& config = gpio.light();
+  const auto reading = gpio.sample();
+  doc["lightSource"] = config.enabled ? "A0" : "off";
+  doc["threshold"] = config.threshold;
+  doc["percent"] = nullptr;
+  doc["lit"] = nullptr;
+  if (reading.light) {
+    doc["percent"] = reading.light - 1;
+    doc["lit"] = gpio.isLit();
+    doc["raw"] = gpio.rawLight();
+  }
+}
 
 const char* levelName(LogLevel level) {
   switch (level) {
@@ -27,30 +44,94 @@ void copyText(char* destination, size_t size, const char* value) {
   destination[size - 1] = '\0';
 }
 
-template <typename T>
-void sendJson(ESP8266WebServer& server, int code, const T& doc) {
-  String payload;
-  serializeJson(doc, payload);
-  server.send(code, F("application/json; charset=utf-8"), payload);
+void noMemory(ESP8266WebServer& server) {
+  server.send(503, F("application/json"), F("{\"message\":\"Not enough memory\"}"));
+}
+
+void sendJson(ESP8266WebServer& server, int code, const JsonDocument& doc) {
+  if (doc.overflowed()) return noMemory(server);
+  const size_t size = measureJson(doc);
+  std::unique_ptr<char[]> payload(new (std::nothrow) char[size + 1]);
+  if (!payload || serializeJson(doc, payload.get(), size + 1) != size) return noMemory(server);
+  server.sendHeader(F("Cache-Control"), F("no-store"));
+  server.send(code, "application/json; charset=utf-8", payload.get(), size);
+}
+
+// Stream rows in small chunks to keep heap use predictable.
+template <typename FillRow>
+void sendRows(ESP8266WebServer& server, JsonDocument& doc, const char* field,
+              uint16_t count, FillRow fillRow) {
+  constexpr size_t capacity = 1280;
+  std::unique_ptr<char[]> chunk(new (std::nothrow) char[capacity]);
+  if (!chunk || doc.overflowed()) return noMemory(server);
+  size_t used = serializeJson(doc, chunk.get(), capacity);
+  if (used < 2 || used + strlen(field) + 6 >= capacity || chunk[used - 1] != '}') return noMemory(server);
+  --used;
+  const bool needsComma = used > 1;
+  used += snprintf(chunk.get() + used, capacity - used, "%s\"%s\":[", needsComma ? "," : "", field);
+  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  server.sendHeader(F("Cache-Control"), F("no-store"));
+  server.send(200, F("application/json; charset=utf-8"), "");
+  for (uint16_t i = 0; i < count; ++i) {
+    fillRow(doc.to<JsonObject>(), i);
+    const size_t size = measureJson(doc);
+    if (doc.overflowed() || size + 3 > capacity) {
+      server.client().stop();
+      return;
+    }
+    if (used + size + 3 > capacity) {
+      server.sendContent(chunk.get(), used);
+      used = 0;
+      yield();
+    }
+    if (i) chunk[used++] = ',';
+    used += serializeJson(doc, chunk.get() + used, capacity - used);
+  }
+  chunk[used++] = ']';
+  chunk[used++] = '}';
+  server.sendContent(chunk.get(), used);
+  server.sendContent("");
+}
+
+template <size_t N, size_t G>
+void sendAsset(ESP8266WebServer& server, const char* type, const char* tag,
+               const uint8_t (&plain)[N], const uint8_t (&compressed)[G]) {
+  const String encoding = server.header(F("Accept-Encoding"));
+  const bool gzip = encoding.indexOf("gzip") >= 0 && encoding.indexOf("gzip;q=0") < 0;
+  const String etag = String('"') + tag + (gzip ? "-gz\"" : "\"");
+  server.sendHeader(F("Vary"), F("Accept-Encoding"));
+  server.sendHeader(F("ETag"), etag);
+  server.sendHeader(F("Cache-Control"), server.arg("v") == tag
+                    ? F("public, max-age=31536000, immutable") : F("no-cache"));
+  if (server.header(F("If-None-Match")) == etag) {
+    server.send(304, type, "");
+    return;
+  }
+  if (gzip) server.sendHeader(F("Content-Encoding"), F("gzip"));
+  server.send_P(200, type, reinterpret_cast<PGM_P>(gzip ? compressed : plain), gzip ? G : N);
 }
 
 }  // namespace
 
 WebApp::WebApp(SettingsStore& settings, SensorManager& sensors, CryptoService& crypto,
                EventLog& log, WifiManager& wifi, GpioManager& gpio,
-               ServerMonitor& serverMonitor)
+               PcMonitor& pc)
     : settings_(settings), sensors_(sensors), crypto_(crypto), log_(log), wifi_(wifi),
-      gpio_(gpio), serverMonitor_(serverMonitor) {}
+      gpio_(gpio), pc_(pc) {}
 
 bool WebApp::begin() {
+  LittleFS.setConfig(LittleFSConfig(false));
   filesystemReady_ = LittleFS.begin();
   sensors_.setFilesystemReady(filesystemReady_);
+  pc_.setFilesystemReady(filesystemReady_);
+  diagnostics_.setFilesystemReady(filesystemReady_);
   if (filesystemReady_) {
+    gpio_.loadLight();
     log_.add(LogLevel::Info, "LittleFS mounted");
   } else {
     log_.add(LogLevel::Error, "LittleFS mount failed");
   }
-  server_.collectHeaders("X-Admin-Password");
+  server_.collectHeaders("X-Admin-Password", "Accept-Encoding", "If-None-Match");
   configureRoutes();
   server_.begin();
   log_.add(LogLevel::Info, "HTTP dashboard started");
@@ -58,21 +139,25 @@ bool WebApp::begin() {
 }
 
 void WebApp::configureRoutes() {
-  server_.on("/", HTTP_GET, [this] { serveFile("/index.html", "text/html; charset=utf-8", "no-cache"); });
-  server_.on("/app.css", HTTP_GET, [this] { serveFile("/app.css", "text/css; charset=utf-8", "no-cache"); });
-  server_.on("/app.js", HTTP_GET, [this] { serveFile("/app.js", "application/javascript; charset=utf-8", "no-cache"); });
-  server_.on("/cat.gif", HTTP_GET, [this] { serveFile("/cat.gif", "image/gif", "public,max-age=86400"); });
+  server_.on("/", HTTP_GET, [this] { servePage(); });
+  server_.on("/app.css", HTTP_GET, [this] {
+    sendAsset(server_, "text/css; charset=utf-8", dashboard::cssTag, dashboard::css, dashboard::cssGzip);
+  });
+  server_.on("/app.js", HTTP_GET, [this] {
+    sendAsset(server_, "application/javascript; charset=utf-8", dashboard::jsTag, dashboard::js, dashboard::jsGzip);
+  });
   server_.on("/api/system", HTTP_GET, [this] { handleSystem(); });
+  server_.on("/api/diagnostics/history", HTTP_GET, [this] {
+    diagnostics_.sendHistory(server_);
+  });
   server_.on("/api/sensor", HTTP_GET, [this] { handleSensor(); });
   server_.on("/api/history", HTTP_GET, [this] { handleHistory(); });
   server_.on("/api/history.csv", HTTP_GET, [this] { handleCsv(); });
   server_.on("/api/crypto", HTTP_GET, [this] { handleCrypto(); });
   server_.on("/api/crypto/refresh", HTTP_POST, [this] { handleCryptoRefresh(); });
   server_.on("/api/gpio", HTTP_GET, [this] { handleGpio(); });
-  server_.on("/api/servers", HTTP_GET, [this] { handleServers(); });
-  server_.on("/api/servers/history", HTTP_GET, [this] { handleServerHistory(); });
-  server_.on("/api/servers/add", HTTP_POST, [this] { handleServerAdd(); });
-  server_.on("/api/servers/remove", HTTP_POST, [this] { handleServerRemove(); });
+  server_.on("/api/gpio/light", HTTP_POST, [this] { handleLightSettings(); });
+  server_.on("/api/pc", HTTP_GET, [this] { handlePc(); });
   server_.on("/api/wifi/scan", HTTP_GET, [this] { handleWifiScan(); });
   server_.on("/api/wifi/connect", HTTP_POST, [this] { handleWifiConnect(); });
   server_.on("/api/logs", HTTP_GET, [this] { handleLogs(); });
@@ -85,22 +170,15 @@ void WebApp::configureRoutes() {
              [this] { handleOtaUpload(); });
   server_.onNotFound([this] {
     if (wifi_.accessPointMode()) {
-      serveFile("/index.html", "text/html; charset=utf-8", "no-cache");
+      servePage();
     } else {
       sendMessage(404, "Route not found");
     }
   });
 }
 
-void WebApp::serveFile(const char* path, const char* contentType, const char* cacheControl) {
-  if (!filesystemReady_ || !LittleFS.exists(path)) {
-    sendMessage(503, "Web asset unavailable; upload LittleFS image");
-    return;
-  }
-  File file = LittleFS.open(path, "r");
-  server_.sendHeader(F("Cache-Control"), cacheControl);
-  server_.streamFile(file, contentType);
-  file.close();
+void WebApp::servePage() {
+  sendAsset(server_, "text/html; charset=utf-8", dashboard::htmlTag, dashboard::html, dashboard::htmlGzip);
 }
 
 void WebApp::sendMessage(int code, const char* message) {
@@ -126,8 +204,16 @@ void WebApp::handleSystem() {
   doc["freeHeap"] = ESP.getFreeHeap();
   doc["maxFreeBlock"] = ESP.getMaxFreeBlockSize();
   doc["heapFragmentation"] = ESP.getHeapFragmentation();
-  doc["uptimeSeconds"] = millis() / 1000UL;
+  const uint32_t uptime = uptimeSeconds();
+  doc["uptimeSeconds"] = uptime;
   doc["resetReason"] = ESP.getResetReason();
+  doc["freeStack"] = ESP.getFreeContStack();
+  const auto* reset = ESP.getResetInfoPtr();
+  if (reset) doc["resetCode"] = reset->reason;
+  if (reset && reset->reason == REASON_EXCEPTION_RST) {
+    doc["exceptionCause"] = reset->exccause;
+    doc["exceptionPc"] = String(reset->epc1, HEX);
+  }
   doc["filesystemReady"] = filesystemReady_;
   doc["filesystemUsed"] = fsInfo.usedBytes;
   doc["filesystemTotal"] = fsInfo.totalBytes;
@@ -147,9 +233,28 @@ void WebApp::handleSystem() {
   doc["epoch"] = timeSynchronized ? static_cast<uint32_t>(now) : 0;
   doc["timeSynchronized"] = timeSynchronized;
   doc["timeSynchronizedAgeMs"] = wifi_.timeSynchronizedAgeMs();
+  doc["bootEpoch"] = timeSynchronized ? static_cast<uint32_t>(now) - uptime : 0;
+  doc["firstSyncSeconds"] = wifi_.firstSyncSeconds();
+  doc["wifiDrops"] = wifi_.disconnects();
+  doc["wifiUptime"] = WiFi.status() == WL_CONNECTED ? uptime - wifi_.connectedSince() : 0;
+  doc["diagnosticArchive"] = diagnostics_.archiveReady();
+  doc["diagnosticSample"] = diagnostics_.lastSample();
+  doc["pcChecked"] = pc_.checked();
+  doc["pcOnline"] = pc_.checked() && pc_.online();
+  doc["pcSince"] = pc_.since();
+  doc["pcHistoryReady"] = pc_.historyReady();
+  doc["otaProtected"] = settings_.get().otaEnabled && strlen(settings_.get().otaPassword) >= 8;
   doc["utcOffsetSeconds"] = settings_.get().utcOffsetSeconds;
   doc["historyStorageReady"] = sensors_.persistentHistoryReady();
   doc["historyStoredPoints"] = sensors_.persistentHistorySize();
+  doc["darkTheme"] = settings_.get().darkTheme != 0;
+  const auto indoor = sensors_.snapshot(settings_.get().sensorIntervalMs);
+  if (indoor.valid && !indoor.stale) {
+    doc["roomTemperature"] = indoor.temperature;
+    doc["roomHumidity"] = indoor.humidity;
+  }
+  addModules(doc, gpio_);
+  doc["pcConfigured"] = settings_.get().pcHost[0] != '\0';
   doc["otaEnabled"] = settings_.get().otaEnabled == 1;
   doc["tlsMarketDataVerified"] = false;
   sendJson(server_, 200, doc);
@@ -176,6 +281,7 @@ void WebApp::handleSensor() {
   doc["intervalMs"] = settings_.get().sensorIntervalMs;
   doc["alertTemperatureHigh"] = settings_.get().alertTemperatureHigh;
   doc["alertHumidityHigh"] = settings_.get().alertHumidityHigh;
+  addModules(doc, gpio_);
   sendJson(server_, 200, doc);
 }
 
@@ -185,7 +291,7 @@ void WebApp::handleHistory() {
     const long parsed = server_.arg("seconds").toInt();
     if (parsed >= 60) requestedSeconds = static_cast<uint32_t>(parsed);
   }
-  const uint32_t maximumRange = 30UL * 24UL * 60UL * 60UL;
+  const uint32_t maximumRange = kArchiveWindow;
   if (requestedSeconds > maximumRange) requestedSeconds = maximumRange;
 
   const time_t currentTime = time(nullptr);
@@ -195,6 +301,20 @@ void WebApp::handleHistory() {
                              timeSynchronized && sensors_.persistentHistoryReady();
   const bool limited = requestedSeconds > 3UL * 60UL * 60UL && !usePersistent;
   uint16_t returned = 0;
+  uint16_t measured = 0;
+  int32_t tempSum = 0, humiditySum = 0;
+  int16_t tempMin = 800, tempMax = -400;
+  uint16_t humidityMin = 1000, humidityMax = 0;
+  // Compute statistics before thinning the graph for long ranges.
+  const auto observe = [&](int16_t t, uint16_t h) {
+    ++measured;
+    tempSum += t;
+    humiditySum += h;
+    if (t < tempMin) tempMin = t;
+    if (t > tempMax) tempMax = t;
+    if (h < humidityMin) humidityMin = h;
+    if (h > humidityMax) humidityMax = h;
+  };
   uint32_t resolutionSeconds = kLiveHistoryStepSeconds;
   String chunk;
   chunk.reserve(640);
@@ -243,6 +363,7 @@ void WebApp::handleHistory() {
       const bool valuesValid = point.temperature10 >= -400 && point.temperature10 <= 800 &&
                                point.humidity10 <= 1000;
       if (!valuesValid || point.epochSeconds < fromEpoch || point.epochSeconds > nowEpoch) continue;
+      observe(point.temperature10, point.humidity10);
       lastEligible = point;
       hasLastEligible = true;
       if (eligibleIndex % stride == 0) {
@@ -258,16 +379,21 @@ void WebApp::handleHistory() {
       lastSentEpoch = lastEligible.epochSeconds;
     }
     const SensorSnapshot current = sensors_.snapshot(settings_.get().sensorIntervalMs);
-    if (current.valid && (!lastSentEpoch || nowEpoch - lastSentEpoch >= kLiveHistoryStepSeconds)) {
-      appendPoint(nowEpoch, static_cast<int16_t>(lroundf(current.temperature * 10.0F)),
-                  static_cast<uint16_t>(lroundf(current.humidity * 10.0F)));
+    const uint32_t readAt = nowEpoch - (millis() - current.lastReadMs) / 1000;
+    if (current.valid && !current.stale && readAt >= fromEpoch &&
+        (!lastSentEpoch || readAt >= lastSentEpoch + kLiveHistoryStepSeconds)) {
+      const auto t = static_cast<int16_t>(lroundf(current.temperature * 10.0F));
+      const auto h = static_cast<uint16_t>(lroundf(current.humidity * 10.0F));
+      observe(t, h);
+      appendPoint(readAt, t, h);
     }
   } else {
-    const uint32_t nowUptime = millis() / 1000UL;
+    const uint32_t nowUptime = uptimeSeconds();
     for (uint16_t i = 0; i < sensors_.historySize(); ++i) {
       const HistoryPoint& point = sensors_.historyAtChronological(i);
       const uint32_t ageSeconds = nowUptime - point.uptimeSeconds;
       if (ageSeconds > requestedSeconds) continue;
+      observe(point.temperature10, point.humidity10);
       const uint32_t timestamp = timeSynchronized && nowEpoch > ageSeconds
                                      ? nowEpoch - ageSeconds
                                      : point.uptimeSeconds;
@@ -277,9 +403,26 @@ void WebApp::handleHistory() {
   flushChunk();
 
   String metadata;
-  metadata.reserve(280);
+  metadata.reserve(430);
   metadata += F("],\"returned\":");
   metadata += returned;
+  if (measured) {
+    metadata += F(",\"measured\":");
+    metadata += measured;
+    metadata += F(",\"temperatureStats\":[");
+    metadata += String(tempMin / 10.0F, 1);
+    metadata += ',';
+    metadata += String(tempSum / (10.0F * measured), 1);
+    metadata += ',';
+    metadata += String(tempMax / 10.0F, 1);
+    metadata += F("],\"humidityStats\":[");
+    metadata += String(humidityMin / 10.0F, 1);
+    metadata += ',';
+    metadata += String(humiditySum / (10.0F * measured), 1);
+    metadata += ',';
+    metadata += String(humidityMax / 10.0F, 1);
+    metadata += ']';
+  }
   metadata += F(",\"storedPoints\":");
   metadata += sensors_.persistentHistorySize();
   metadata += F(",\"capacity\":");
@@ -302,16 +445,32 @@ void WebApp::handleHistory() {
 }
 
 void WebApp::handleCsv() {
+  String chunk;
+  if (!chunk.reserve(1024)) return noMemory(server_);
   server_.setContentLength(CONTENT_LENGTH_UNKNOWN);
   server_.sendHeader(F("Content-Disposition"), F("attachment; filename=vrg-dht11-history.csv"));
   server_.send(200, F("text/csv; charset=utf-8"), "");
-  server_.sendContent(F("time_basis,timestamp_seconds,temperature_c,humidity_percent\r\n"));
+  chunk = F("time_basis,timestamp_seconds,temperature_c,humidity_percent\r\n");
+  const auto append = [&](const char* basis, uint32_t t, int16_t temperature, uint16_t humidity) {
+    chunk += basis;
+    chunk += t;
+    chunk += ',';
+    chunk += String(temperature / 10.0F, 1);
+    chunk += ',';
+    chunk += String(humidity / 10.0F, 1);
+    chunk += F("\r\n");
+    if (chunk.length() >= 960) {
+      server_.sendContent(chunk);
+      chunk.clear();
+      yield();
+    }
+  };
   bool persistentSent = false;
   const time_t currentTime = time(nullptr);
   if (filesystemReady_ && sensors_.persistentHistoryReady() &&
       currentTime >= static_cast<time_t>(kMinimumValidEpoch)) {
     const uint32_t nowEpoch = static_cast<uint32_t>(currentTime);
-    const uint32_t fromEpoch = nowEpoch - 30UL * 24UL * 60UL * 60UL;
+    const uint32_t fromEpoch = nowEpoch - kArchiveWindow;
     File file = LittleFS.open(kSensorHistoryPath, "r");
     PersistentHistoryPoint point{};
     while (file && file.read(reinterpret_cast<uint8_t*>(&point), sizeof(point)) == sizeof(point)) {
@@ -319,33 +478,18 @@ void WebApp::handleCsv() {
           point.temperature10 < -400 || point.temperature10 > 800 || point.humidity10 > 1000) {
         continue;
       }
-      String line = F("epoch,");
-      line += point.epochSeconds;
-      line += ',';
-      line += String(point.temperature10 / 10.0F, 1);
-      line += ',';
-      line += String(point.humidity10 / 10.0F, 1);
-      line += F("\r\n");
-      server_.sendContent(line);
+      append("epoch,", point.epochSeconds, point.temperature10, point.humidity10);
       persistentSent = true;
-      yield();
     }
     if (file) file.close();
   }
   if (!persistentSent) {
     for (uint16_t i = 0; i < sensors_.historySize(); ++i) {
       const HistoryPoint& point = sensors_.historyAtChronological(i);
-      String line = F("uptime,");
-      line += point.uptimeSeconds;
-      line += ',';
-      line += String(point.temperature10 / 10.0F, 1);
-      line += ',';
-      line += String(point.humidity10 / 10.0F, 1);
-      line += F("\r\n");
-      server_.sendContent(line);
-      yield();
+      append("uptime,", point.uptimeSeconds, point.temperature10, point.humidity10);
     }
   }
+  if (chunk.length()) server_.sendContent(chunk);
   server_.sendContent("");
 }
 
@@ -359,10 +503,8 @@ void WebApp::handleCrypto() {
   doc["failed"] = crypto_.failed();
   doc["lastRefreshAgeMs"] = crypto_.lastCompletedMs() ? millis() - crypto_.lastCompletedMs() : 0;
   doc["tlsVerified"] = false;
-  JsonArray quotes = doc["quotes"].to<JsonArray>();
-  for (uint8_t i = 0; i < crypto_.count(); ++i) {
+  sendRows(server_, doc, "quotes", crypto_.count(), [&](JsonObject item, uint16_t i) {
     const CryptoQuote& value = crypto_.at(i);
-    JsonObject item = quotes.add<JsonObject>();
     item["provider"] = value.provider;
     item["symbol"] = value.symbol;
     item["quote"] = value.quote;
@@ -384,8 +526,7 @@ void WebApp::handleCrypto() {
     item["ageMs"] = value.updatedAtMs ? millis() - value.updatedAtMs : 0;
     item["lastAttemptAgeMs"] = value.lastAttemptMs ? millis() - value.lastAttemptMs : 0;
     item["error"] = value.error;
-  }
-  sendJson(server_, 200, doc);
+  });
 }
 
 void WebApp::handleCryptoRefresh() {
@@ -410,9 +551,15 @@ void WebApp::handleCryptoRefresh() {
 void WebApp::handleGpio() {
   const DeviceSettings& settings = settings_.get();
   JsonDocument doc;
-  JsonArray pins = doc["pins"].to<JsonArray>();
-  for (uint8_t gpio : kVisiblePins) {
-    JsonObject item = pins.add<JsonObject>();
+  const auto& light = gpio_.light();
+  const int raw = gpio_.rawLight();
+  doc["raw"] = raw;
+  doc["dark"] = light.dark;
+  doc["bright"] = light.bright;
+  doc["enabled"] = light.enabled != 0;
+  addModules(doc, gpio_);
+  sendRows(server_, doc, "pins", sizeof(kVisiblePins) / sizeof(kVisiblePins[0]), [&](JsonObject item, uint16_t i) {
+    const uint8_t gpio = kVisiblePins[i];
     item["gpio"] = gpio;
     item["label"] = gpio_.boardLabel(gpio);
     item["reservation"] = gpio_.reservation(gpio);
@@ -424,94 +571,90 @@ void WebApp::handleGpio() {
       item["state"] = digitalRead(gpio);
     }
     item["bootSensitive"] = gpio == 0 || gpio == 2 || gpio == 15;
-  }
-  sendJson(server_, 200, doc);
+  });
 }
 
-void WebApp::handleServers() {
-  const DeviceSettings& settings = settings_.get();
+void WebApp::handleLightSettings() {
+  if (!mutationAuthorized()) return sendMessage(403, "Admin password required");
+  if (!filesystemReady_) return sendMessage(503, "LittleFS недоступна");
+  const auto level = [&](const char* name) -> uint16_t {
+    const String n = server_.arg(name);
+    if (!n.length() || n.length() > 4) return UINT16_MAX;
+    for (size_t i = 0; i < n.length(); ++i) {
+      if (n[i] < '0' || n[i] > '9') return UINT16_MAX;
+    }
+    return static_cast<uint16_t>(n.toInt());
+  };
+  auto next = gpio_.light();
+  next.dark = level("dark");
+  next.bright = level("bright");
+  const String enabled = server_.arg("enabled");
+  if (enabled != "1" && enabled != "0") return sendMessage(400, "Укажите режим датчика света");
+  next.enabled = enabled == "1";
+  if (server_.hasArg("threshold")) {
+    const uint16_t threshold = level("threshold");
+    if (threshold < 1 || threshold > 99) return sendMessage(400, "Порог света от 1 до 99 %");
+    next.threshold = threshold;
+  }
+  if (!next.valid()) return sendMessage(400, "Проверьте границы A0");
+  if (!gpio_.saveLight(next)) return sendMessage(500, "Ошибка записи настроек датчиков");
+  sendMessage(200, "OK");
+}
+
+void WebApp::handlePc() {
+  const auto& pc = pc_;
+  const time_t now = time(nullptr);
   JsonDocument doc;
-  doc["pingStepMs"] = settings.serverPingStepMs;
-  JsonArray items = doc["servers"].to<JsonArray>();
-  const uint32_t now = millis();
-  for (uint8_t i = 0; i < settings.serverCount; ++i) {
-    const StoredServer& server = settings.servers[i];
-    const ServerPingState& state = serverMonitor_.state(i);
-    JsonObject item = items.add<JsonObject>();
-    item["id"] = i;
-    item["name"] = server.name;
-    item["host"] = server.host;
-    item["protocol"] = server.protocol;
-    item["checked"] = state.checked;
-    item["reachable"] = state.reachable;
-    item["degraded"] = state.degraded;
-    item["replies"] = state.replies;
-    item["attempts"] = state.attempts;
-    item["ms"] = state.averageMs;
-    item["ageMs"] = state.checked ? now - state.checkedAtMs : 0;
-  }
-  sendJson(server_, 200, doc);
-}
-
-void WebApp::handleServerHistory() {
-  const DeviceSettings& settings = settings_.get();
-  if (!server_.hasArg("id")) {
-    sendMessage(400, "Server id required");
+  doc["ip"] = settings_.get().pcHost;
+  doc["checked"] = pc.checked();
+  doc["online"] = pc.checked() && pc.online();
+  doc["ms"] = pc.latency();
+  doc["ageMs"] = pc.checked() ? pc.ageMs() : 0;
+  doc["intervalMs"] = PcMonitor::kIntervalMs;
+  doc["epoch"] = now >= static_cast<time_t>(kMinimumValidEpoch) ? static_cast<uint32_t>(now) : 0;
+  doc["utcOffsetSeconds"] = settings_.get().utcOffsetSeconds;
+  doc["since"] = pc.since();
+  doc["historyReady"] = pc.historyReady();
+  doc["revision"] = pc.revision();
+  if (!pc.historyReady() || server_.arg("rev") == String(pc.revision()) || !pc.revision()) {
+    sendJson(server_, 200, doc);
     return;
   }
-  const int id = server_.arg("id").toInt();
-  if (id < 0 || id >= settings.serverCount) {
-    sendMessage(404, "Server not found");
+  File file = LittleFS.open(PcMonitor::kPath, "r");
+  if (!file) {
+    sendMessage(503, "PC history unavailable");
     return;
   }
-
-  JsonDocument doc;
-  doc["id"] = id;
-  doc["name"] = settings.servers[id].name;
-  doc["host"] = settings.servers[id].host;
-  doc["capacity"] = kServerHistoryCapacity;
-  const time_t currentTime = time(nullptr);
-  const bool timeSynchronized = currentTime >= static_cast<time_t>(kMinimumValidEpoch);
-  const uint32_t nowUptime = millis() / 1000UL;
-  doc["timeMode"] = timeSynchronized ? "epoch" : "uptime";
-  JsonArray points = doc["points"].to<JsonArray>();
-  const uint8_t count = serverMonitor_.historySize(id);
-  for (uint8_t i = 0; i < count; ++i) {
-    const ServerPingPoint& point = serverMonitor_.historyAtChronological(id, i);
-    JsonObject item = points.add<JsonObject>();
-    const uint32_t ageSeconds = nowUptime - point.uptimeSeconds;
-    item["t"] = timeSynchronized && static_cast<uint32_t>(currentTime) > ageSeconds
-                    ? static_cast<uint32_t>(currentTime) - ageSeconds
-                    : point.uptimeSeconds;
-    item["ms"] = point.milliseconds;
-    item["ok"] = point.reachable == 1;
+  String chunk;
+  serializeJson(doc, chunk);
+  if (doc.overflowed() || !chunk.endsWith("}") || !chunk.reserve(1024)) return noMemory(server_);
+  chunk.remove(chunk.length() - 1);
+  chunk += F(",\"periods\":[");
+  server_.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  server_.sendHeader(F("Cache-Control"), F("no-store"));
+  server_.send(200, F("application/json; charset=utf-8"), "");
+  PcPeriod p;
+  bool first = true;
+  while (file.read(reinterpret_cast<uint8_t*>(&p), sizeof(p)) == sizeof(p)) {
+    if (!PcMonitor::valid(p) || p.end > pc.revision() || p.end <= p.start) continue;
+    if (!first) chunk += ',';
+    first = false;
+    chunk += '[';
+    chunk += p.start;
+    chunk += ',';
+    chunk += p.end;
+    chunk += ',';
+    chunk += p.online;
+    chunk += ']';
+    if (chunk.length() >= 960) {
+      server_.sendContent(chunk);
+      chunk.clear();
+      yield();
+    }
   }
-  sendJson(server_, 200, doc);
-}
-
-void WebApp::handleServerAdd() {
-  if (!mutationAuthorized()) {
-    sendMessage(403, "Admin password required");
-    return;
-  }
-  DeviceSettings before = settings_.get();
-  DeviceSettings& settings = settings_.mutableSettings();
-  const char* error = nullptr;
-  if (!serverMonitor_.add(settings, server_.arg("name").c_str(),
-                          server_.arg("host").c_str(),
-                          server_.arg("protocol").c_str(), error)) {
-    settings = before;
-    sendMessage(400, error ? error : "Server could not be added");
-    return;
-  }
-  if (!settings_.save()) {
-    settings = before;
-    sendMessage(500, "Server list could not be saved");
-    return;
-  }
-  serverMonitor_.syncConfiguration(settings);
-  log_.add(LogLevel::Info, "VPN server added");
-  sendMessage(201, "Server added");
+  chunk += F("]}");
+  server_.sendContent(chunk);
+  server_.sendContent("");
 }
 
 void WebApp::handleWifiScan() {
@@ -553,17 +696,16 @@ void WebApp::handleWifiConnect() {
     sendMessage(400, "Protected Wi-Fi password must contain at least 8 characters");
     return;
   }
-  const DeviceSettings before = settings_.get();
-  DeviceSettings candidate = before;
+  std::unique_ptr<DeviceSettings> buffer(new (std::nothrow) DeviceSettings(settings_.get()));
+  if (!buffer) return noMemory(server_);
+  DeviceSettings& candidate = *buffer;
   copyText(candidate.wifiSsid, sizeof(candidate.wifiSsid), ssid.c_str());
   copyText(candidate.wifiPassword, sizeof(candidate.wifiPassword), password.c_str());
   if (!settings_.validate(candidate)) {
     sendMessage(400, "Wi-Fi settings validation failed");
     return;
   }
-  settings_.mutableSettings() = candidate;
-  if (!settings_.save()) {
-    settings_.mutableSettings() = before;
+  if (!settings_.save(candidate)) {
     sendMessage(500, "Wi-Fi settings could not be saved");
     return;
   }
@@ -577,46 +719,15 @@ void WebApp::handleWifiConnect() {
   rebootAtMs_ = millis() + 1200;
 }
 
-void WebApp::handleServerRemove() {
-  if (!mutationAuthorized()) {
-    sendMessage(403, "Admin password required");
-    return;
-  }
-  const String rawId = server_.arg("id");
-  const int id = rawId.toInt();
-  if (!rawId.length() || String(id) != rawId || id < 0 || id >= kMaxServers) {
-    sendMessage(400, "Invalid server index");
-    return;
-  }
-  DeviceSettings before = settings_.get();
-  DeviceSettings& settings = settings_.mutableSettings();
-  const char* error = nullptr;
-  if (!serverMonitor_.remove(settings, static_cast<uint8_t>(id), error)) {
-    settings = before;
-    sendMessage(400, error ? error : "Server could not be removed");
-    return;
-  }
-  if (!settings_.save()) {
-    settings = before;
-    sendMessage(500, "Server list could not be saved");
-    return;
-  }
-  serverMonitor_.syncConfiguration(settings);
-  log_.add(LogLevel::Info, "VPN server removed");
-  sendMessage(200, "Server removed");
-}
-
 void WebApp::handleLogs() {
   JsonDocument doc;
-  JsonArray values = doc["events"].to<JsonArray>();
-  for (uint8_t i = 0; i < log_.size(); ++i) {
+  doc.to<JsonObject>();
+  sendRows(server_, doc, "events", log_.size(), [&](JsonObject item, uint16_t i) {
     const EventEntry& value = log_.atChronological(i);
-    JsonObject item = values.add<JsonObject>();
     item["uptimeSeconds"] = value.uptimeSeconds;
     item["level"] = levelName(value.level);
     item["message"] = value.message;
-  }
-  sendJson(server_, 200, doc);
+  });
 }
 
 void WebApp::handleSettingsGet() {
@@ -624,7 +735,7 @@ void WebApp::handleSettingsGet() {
   JsonDocument doc;
   doc["sensorIntervalMs"] = value.sensorIntervalMs;
   doc["cryptoIntervalMs"] = value.cryptoIntervalMs;
-  doc["serverPingStepMs"] = value.serverPingStepMs;
+  doc["pcHost"] = value.pcHost;
   doc["alertTemperatureHigh"] = value.alertTemperatureHigh;
   doc["alertHumidityHigh"] = value.alertHumidityHigh;
   doc["utcOffsetSeconds"] = value.utcOffsetSeconds;
@@ -640,13 +751,6 @@ void WebApp::handleSettingsGet() {
     pair["provider"] = value.pairs[i].provider;
     pair["symbol"] = value.pairs[i].symbol;
     pair["quote"] = value.pairs[i].quote;
-  }
-  JsonArray servers = doc["servers"].to<JsonArray>();
-  for (uint8_t i = 0; i < value.serverCount; ++i) {
-    JsonObject server = servers.add<JsonObject>();
-    server["name"] = value.servers[i].name;
-    server["host"] = value.servers[i].host;
-    server["protocol"] = value.servers[i].protocol;
   }
   JsonArray gpio = doc["gpio"].to<JsonArray>();
   for (uint8_t pin : kVisiblePins) {
@@ -676,10 +780,22 @@ void WebApp::handleSettingsPost() {
     sendMessage(400, "Invalid JSON");
     return;
   }
-  DeviceSettings candidate = settings_.get();
+  const std::unique_ptr<DeviceSettings> buffer(new (std::nothrow) DeviceSettings(settings_.get()));
+  if (!buffer) {
+    sendMessage(503, "Not enough memory to update settings");
+    return;
+  }
+  DeviceSettings& candidate = *buffer;
   if (input["sensorIntervalMs"].is<uint32_t>()) candidate.sensorIntervalMs = input["sensorIntervalMs"];
   if (input["cryptoIntervalMs"].is<uint32_t>()) candidate.cryptoIntervalMs = input["cryptoIntervalMs"];
-  if (input["serverPingStepMs"].is<uint32_t>()) candidate.serverPingStepMs = input["serverPingStepMs"];
+  if (input["pcHost"].is<const char*>()) {
+    const char* host = input["pcHost"];
+    if (strlen(host) >= sizeof(candidate.pcHost)) {
+      sendMessage(400, "Invalid local IP");
+      return;
+    }
+    copyText(candidate.pcHost, sizeof(candidate.pcHost), host);
+  }
   if (input["alertTemperatureHigh"].is<float>()) candidate.alertTemperatureHigh = input["alertTemperatureHigh"];
   if (input["alertHumidityHigh"].is<float>()) candidate.alertHumidityHigh = input["alertHumidityHigh"];
   if (input["utcOffsetSeconds"].is<int32_t>()) candidate.utcOffsetSeconds = input["utcOffsetSeconds"];
@@ -710,25 +826,6 @@ void WebApp::handleSettingsPost() {
       ++index;
     }
   }
-  if (input["servers"].is<JsonArray>()) {
-    JsonArray servers = input["servers"];
-    if (servers.size() > kMaxServers) {
-      sendMessage(400, "Too many VPN servers");
-      return;
-    }
-    DeviceSettings restored = candidate;
-    restored.serverCount = 0;
-    memset(restored.servers, 0, sizeof(restored.servers));
-    for (JsonObject item : servers) {
-      const char* restoreError = nullptr;
-      if (!serverMonitor_.add(restored, item["name"] | "", item["host"] | "",
-                              item["protocol"] | "", restoreError)) {
-        sendMessage(400, restoreError ? restoreError : "Invalid VPN server backup");
-        return;
-      }
-    }
-    candidate = restored;
-  }
   if (input["gpio"].is<JsonArray>()) {
     for (JsonObject item : input["gpio"].as<JsonArray>()) {
       const uint8_t pin = item["gpio"] | 255;
@@ -741,16 +838,15 @@ void WebApp::handleSettingsPost() {
     sendMessage(400, "Settings validation failed");
     return;
   }
-  const DeviceSettings before = settings_.get();
-  settings_.mutableSettings() = candidate;
-  if (!settings_.save()) {
-    settings_.mutableSettings() = before;
+  const DeviceSettings& before = settings_.get();
+  const bool pcChanged = strcmp(before.pcHost, candidate.pcHost) != 0;
+  if (!settings_.save(candidate)) {
     sendMessage(500, "Settings could not be saved");
     return;
   }
   gpio_.apply(settings_.get());
   crypto_.syncConfiguration(settings_.get());
-  serverMonitor_.syncConfiguration(settings_.get());
+  if (pcChanged) pc_.disconnected();
   log_.add(LogLevel::Info, "Settings saved");
   JsonDocument response;
   response["message"] = "Settings saved";
@@ -767,12 +863,16 @@ bool WebApp::otaAuthorized() {
 void WebApp::handleOtaUpload() {
   HTTPUpload& upload = server_.upload();
   if (upload.status == UPLOAD_FILE_START) {
+    otaFilesystem_ = false;
     otaAccepted_ = otaAuthorized();
     otaFailed_ = !otaAccepted_;
     if (!otaAccepted_) return;
+    pc_.checkpoint();
     otaFilesystem_ = server_.uri().endsWith("/filesystem");
     if (otaFilesystem_ && filesystemReady_) {
       sensors_.setFilesystemReady(false);
+      pc_.setFilesystemReady(false);
+      diagnostics_.setFilesystemReady(false);
       LittleFS.end();
       filesystemReady_ = false;
     }
@@ -790,20 +890,27 @@ void WebApp::handleOtaUpload() {
     if (Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
       otaFailed_ = true;
       Update.printError(Serial);
+      Update.end(false);
     }
     yield();
   } else if (upload.status == UPLOAD_FILE_END && otaAccepted_ && !otaFailed_) {
-    if (!Update.end(true)) {
+    if (otaFilesystem_ && upload.totalSize != FS_PHYS_SIZE) {
+      otaFailed_ = true;
+      Update.end(false);
+      log_.add(LogLevel::Error, "LittleFS image size mismatch");
+    } else if (!Update.end(!otaFilesystem_)) {
       otaFailed_ = true;
       Update.printError(Serial);
       log_.add(LogLevel::Error, "OTA verification failed");
     }
   } else if (upload.status == UPLOAD_FILE_ABORTED) {
     otaFailed_ = true;
-    (void)Update.end();
+    if (otaAccepted_) Update.end(false);
     if (otaFilesystem_ && !filesystemReady_) {
       filesystemReady_ = LittleFS.begin();
       sensors_.setFilesystemReady(filesystemReady_);
+      pc_.setFilesystemReady(filesystemReady_);
+      diagnostics_.setFilesystemReady(filesystemReady_);
     }
     log_.add(LogLevel::Warning, "OTA upload aborted");
   }
@@ -818,6 +925,8 @@ void WebApp::handleOtaComplete() {
     if (otaFilesystem_ && !filesystemReady_) {
       filesystemReady_ = LittleFS.begin();
       sensors_.setFilesystemReady(filesystemReady_);
+      pc_.setFilesystemReady(filesystemReady_);
+      diagnostics_.setFilesystemReady(filesystemReady_);
     }
     sendMessage(500, "OTA failed; device was not rebooted");
     return;
@@ -839,8 +948,13 @@ void WebApp::handleRestart() {
 }
 
 void WebApp::loop() {
+  if (!rebootPending_) {
+    gpio_.poll();
+    diagnostics_.sample(wifi_, sensors_, settings_.get().sensorIntervalMs, log_, gpio_);
+  }
   server_.handleClient();
   if (rebootPending_ && static_cast<int32_t>(millis() - rebootAtMs_) >= 0) {
+    pc_.checkpoint();
     ESP.restart();
   }
 }

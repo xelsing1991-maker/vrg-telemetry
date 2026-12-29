@@ -2,10 +2,11 @@
 
 #include <ESP8266WebServer.h>
 #include "CryptoService.h"
+#include "Diagnostics.h"
 #include "EventLog.h"
 #include "GpioManager.h"
 #include "SensorManager.h"
-#include "ServerMonitor.h"
+#include "PcMonitor.h"
 #include "SettingsStore.h"
 #include "WifiManager.h"
 
@@ -15,13 +16,14 @@ class WebApp {
  public:
   WebApp(SettingsStore& settings, SensorManager& sensors, CryptoService& crypto,
          EventLog& log, WifiManager& wifi, GpioManager& gpio,
-         ServerMonitor& serverMonitor);
+         PcMonitor& pc);
   bool begin();
   void loop();
+  bool restarting() const { return rebootPending_; }
 
  private:
   void configureRoutes();
-  void serveFile(const char* path, const char* contentType, const char* cacheControl);
+  void servePage();
   void sendMessage(int code, const char* message);
   void handleSystem();
   void handleSensor();
@@ -30,10 +32,8 @@ class WebApp {
   void handleCrypto();
   void handleCryptoRefresh();
   void handleGpio();
-  void handleServers();
-  void handleServerHistory();
-  void handleServerAdd();
-  void handleServerRemove();
+  void handleLightSettings();
+  void handlePc();
   void handleWifiScan();
   void handleWifiConnect();
   void handleLogs();
@@ -52,7 +52,8 @@ class WebApp {
   EventLog& log_;
   WifiManager& wifi_;
   GpioManager& gpio_;
-  ServerMonitor& serverMonitor_;
+  PcMonitor& pc_;
+  Diagnostics diagnostics_;
   bool filesystemReady_ = false;
   bool otaAccepted_ = false;
   bool otaFailed_ = false;

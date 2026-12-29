@@ -17,6 +17,7 @@ class SensorManager {
   const HistoryPoint& historyAtChronological(uint16_t index) const;
   bool persistentHistoryReady() const;
   uint16_t persistentHistorySize() const;
+  uint32_t errors() const { return errors_; }
 
  private:
   void readSensor();
@@ -34,6 +35,7 @@ class SensorManager {
   uint32_t lastHistoryBucket_ = UINT32_MAX;
   bool persistentHistoryReady_ = false;
   uint16_t persistentHistoryCount_ = 0;
+  uint32_t oldestEpoch_ = 0;
   uint32_t persistentBucket_ = 0;
   int32_t persistentTemperatureSum10_ = 0;
   uint32_t persistentHumiditySum10_ = 0;
